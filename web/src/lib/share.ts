@@ -20,19 +20,24 @@ export interface SharedConfig {
 export type EmbedView = 'canvas' | 'config' | 'both'
 export type EmbedTheme = 'light' | 'dark'
 
+/**
+ * #share= opens the app, #embed= a read-only view for an iframe, and #edit=
+ * the editor for an iframe whose parent owns the configuration (see
+ * lib/parent.ts): the version is fixed and nothing is kept in this browser.
+ */
 export function parseShareHash(): {
-  mode: 'share' | 'embed'
+  mode: 'share' | 'embed' | 'edit'
   payload: string
   view: EmbedView
   theme?: EmbedTheme
 } | null {
-  const m = window.location.hash.match(/^#(share|embed)=([^&]+)(?:&(.+))?$/)
+  const m = window.location.hash.match(/^#(share|embed|edit)=([^&]+)(?:&(.+))?$/)
   if (!m) return null
   const params = new URLSearchParams(m[3] ?? '')
   const view = params.get('view')
   const theme = params.get('theme')
   return {
-    mode: m[1] as 'share' | 'embed',
+    mode: m[1] as 'share' | 'embed' | 'edit',
     payload: m[2],
     view: view === 'config' || view === 'both' ? view : 'canvas',
     theme: theme === 'light' || theme === 'dark' ? theme : undefined,

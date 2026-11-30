@@ -24,11 +24,17 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/validate", s.handleValidate)
 }
 
+// Features lists what this OTelFlow can do that an older one cannot, so an
+// app embedding it can tell before relying on it. "edit": the #edit= embed,
+// an editor that posts each change to its same-origin parent.
+var Features = []string{"edit"}
+
 func (s *Server) handleMeta(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"versions":       s.reg.Versions,
 		"defaultVersion": s.reg.DefaultVersion,
 		"distributions":  s.reg.Distributions,
+		"features":       Features,
 	})
 }
 

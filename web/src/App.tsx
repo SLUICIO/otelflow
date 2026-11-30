@@ -18,13 +18,14 @@ import { AddComponentDialog } from './components/AddComponentDialog'
 import { DetailsDialog } from './components/DetailsDialog'
 import { ShareDialog } from './components/ShareDialog'
 import { copyText } from './lib/clipboard'
+import { changeMessage, postToParent } from './lib/parent'
 import { decodeShare, parseShareHash } from './lib/share'
 import { SAMPLE_CONFIG } from './sample'
 import type { Component, Diagnostic, Kind, Meta } from './types'
 import { KIND_TO_SECTION, componentType } from './types'
 
-// Parsed once at module load, before any state initializes: a #share= or
-// #embed= fragment carries a full configuration in the URL itself.
+// Parsed once at module load, before any state initializes: a #share=,
+// #embed= or #edit= fragment carries a full configuration in the URL itself.
 const shareHash = parseShareHash()
 
 const LS_YAML = 'sluicio.otelcol.yaml'
@@ -70,12 +71,17 @@ function useTheme(forced?: 'light' | 'dark'): [ThemePref, (t: ThemePref) => void
 
 export default function App() {
   const embed = shareHash?.mode === 'embed'
+  // #edit=: the editor inside a parent page that owns the configuration.
+  // The version is the one the collector runs, and the text (which can
+  // hold masked secrets) is never kept in this browser.
+  const edit = shareHash?.mode === 'edit'
+  const persist = !embed && !edit
   const [meta, setMeta] = useState<Meta | null>(null)
   const [version, setVersion] = useState<string>('')
   // Distribution is a local view setting; embeds validate against contrib
   // (the superset) since the share payload carries no distribution.
   const [distro, setDistro] = useState<string>(() =>
-    embed ? 'contrib' : (localStorage.getItem(LS_DISTRO) ?? 'contrib'),
+    persist ? (localStorage.getItem(LS_DISTRO) ?? 'contrib') : 'contrib',
   )
   const [components, setComponents] = useState<Component[]>([])
   const [yamlText, setYamlText] = useState<string>(() =>
@@ -92,7 +98,9 @@ export default function App() {
   const [dialog, setDialog] = useState<{ kind: Kind; pipeline?: string } | null>(null)
   const [pipelineDialog, setPipelineDialog] = useState(false)
   const [jumpLine, setJumpLine] = useState<number | null>(null)
-  const [themePref, setThemePref, isDark] = useTheme(embed ? shareHash?.theme : undefined)
+  const [themePref, setThemePref, isDark] = useTheme(embed || edit ? shareHash?.theme : undefined)
+  // Set once the #edit= configuration is in place, for the parent.
+  const [editLoaded, setEditLoaded] = useState(false)
 
   // Split layout: draggable divider + hideable configuration panel.
   const [editorWidth, setEditorWidth] = useState<number>(() => {
@@ -139,12 +147,14 @@ export default function App() {
     if (!shareHash) return
     decodeShare(shareHash.payload).then((cfg) => {
       if (!cfg) {
-        setYamlText(localStorage.getItem(LS_YAML) ?? SAMPLE_CONFIG)
+        if (shareHash.mode !== 'edit') setYamlText(localStorage.getItem(LS_YAML) ?? SAMPLE_CONFIG)
         return
       }
       sharedVersionRef.current = cfg.version
       setYamlText(cfg.yaml)
-      setEffective(!!cfg.effective)
+      // An edited configuration is checked as written.
+      setEffective(shareHash.mode !== 'edit' && !!cfg.effective)
+      if (shareHash.mode === 'edit') setEditLoaded(true)
       if (cfg.version) setVersion(cfg.version)
       // Clear the fragment in the full app so later edits don't sit under a
       // stale share URL. The embed keeps it — it is the whole page state.
@@ -160,9 +170,9 @@ export default function App() {
     const onHashChange = () => {
       const h = parseShareHash()
       if (!h) return
-      // Switching between app and embed presentation — or between embed
-      // views — needs a full reinit.
-      if ((h.mode === 'embed') !== embed || embed) {
+      // Switching between app, embed and edit presentation, between embed
+      // views, or to another configuration to edit needs a full reinit.
+      if ((h.mode === 'embed') !== embed || embed || edit || h.mode === 'edit') {
         window.location.reload()
         return
       }
@@ -178,7 +188,7 @@ export default function App() {
     }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
-  }, [embed])
+  }, [embed, edit])
 
   // Bootstrap: versions + default
   useEffect(() => {
@@ -201,19 +211,19 @@ export default function App() {
   // Component catalog per version
   useEffect(() => {
     if (!version) return
-    if (!embed) localStorage.setItem(LS_VERSION, version)
+    if (persist) localStorage.setItem(LS_VERSION, version)
     fetchComponents(version).then(setComponents).catch(() => setValState('offline'))
-  }, [version, embed])
+  }, [version, persist])
 
   useEffect(() => {
-    if (!embed) localStorage.setItem(LS_DISTRO, distro)
-  }, [distro, embed])
+    if (persist) localStorage.setItem(LS_DISTRO, distro)
+  }, [distro, persist])
 
   // Debounced real-time validation
   const validateSeq = useRef(0)
   useEffect(() => {
     if (!version) return
-    if (!embed) localStorage.setItem(LS_YAML, yamlText)
+    if (persist) localStorage.setItem(LS_YAML, yamlText)
     setValState('pending')
     const seq = ++validateSeq.current
     const t = setTimeout(() => {
@@ -231,6 +241,27 @@ export default function App() {
   }, [yamlText, version, distro, effective])
 
   const model = useMemo(() => parseConfigModel(yamlText), [yamlText])
+
+  // #edit=: tell the parent the editor is ready, then hand it the text and
+  // its state after each edit and each validation result (debounced).
+  const editReady = edit && editLoaded && !!version
+  useEffect(() => {
+    if (editReady) postToParent({ type: 'otelflow:ready', version })
+    // Once: the version is fixed in this mode.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editReady])
+  const lastPosted = useRef('')
+  useEffect(() => {
+    if (!editReady) return
+    const t = setTimeout(() => {
+      const msg = changeMessage(yamlText, valState, diagnostics)
+      const key = JSON.stringify(msg)
+      if (key === lastPosted.current) return
+      lastPosted.current = key
+      postToParent(msg)
+    }, 300)
+    return () => clearTimeout(t)
+  }, [editReady, yamlText, valState, diagnostics])
 
   const componentIndex = useMemo(() => {
     const m = new Map<string, Component>()
@@ -356,64 +387,77 @@ export default function App() {
         </div>
         <VersionLink />
         <div className="header-spacer" />
-        <button className="btn btn--link" onClick={() => setShareOpen(true)}>
-          Share
-        </button>
-        <button className="btn btn--link" onClick={() => downloadConfig(yamlText)}>
-          Download
-        </button>
-        <button className="btn btn--link" onClick={() => setYamlText(SAMPLE_CONFIG)}>
-          Load sample
-        </button>
-        <button className="btn btn--link" onClick={() => setYamlText('')}>
-          Clear
-        </button>
-        <div className="version-select">
-          <span>Theme</span>
-          <select
-            value={themePref}
-            onChange={(e) => setThemePref(e.target.value as ThemePref)}
-            aria-label="Theme"
-          >
-            <option value="auto">Auto</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </div>
-        <div className="version-select">
-          <span>Collector</span>
-          <select
-            value={distro}
-            onChange={(e) => setDistro(e.target.value)}
-            disabled={!meta}
-            aria-label="Distribution"
-          >
-            {(meta?.distributions ?? [distro]).map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
-          <select value={version} onChange={(e) => setVersion(e.target.value)} disabled={!meta} aria-label="Version">
-            {(meta?.versions ?? [version]).map((v) => (
-              <option key={v} value={v}>
-                v{v}
-              </option>
-            ))}
-          </select>
-        </div>
-        {effective && <EffectivePill onClear={() => setEffective(false)} />}
-        <StatusBadge state={valState} errors={errors} />
-        <a
-          className="btn btn--link btn--icon"
-          href="https://github.com/SLUICIO/otelflow"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="OTelFlow on GitHub"
-          title="OTelFlow on GitHub"
-        >
-          <GitHubMark />
-        </a>
+        {edit ? (
+          <>
+            {version && (
+              <span className="pill pill--outline" title="The version the collector runs">
+                collector v{version}
+              </span>
+            )}
+            <StatusBadge state={valState} errors={errors} />
+          </>
+        ) : (
+          <>
+            <button className="btn btn--link" onClick={() => setShareOpen(true)}>
+              Share
+            </button>
+            <button className="btn btn--link" onClick={() => downloadConfig(yamlText)}>
+              Download
+            </button>
+            <button className="btn btn--link" onClick={() => setYamlText(SAMPLE_CONFIG)}>
+              Load sample
+            </button>
+            <button className="btn btn--link" onClick={() => setYamlText('')}>
+              Clear
+            </button>
+            <div className="version-select">
+              <span>Theme</span>
+              <select
+                value={themePref}
+                onChange={(e) => setThemePref(e.target.value as ThemePref)}
+                aria-label="Theme"
+              >
+                <option value="auto">Auto</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </div>
+            <div className="version-select">
+              <span>Collector</span>
+              <select
+                value={distro}
+                onChange={(e) => setDistro(e.target.value)}
+                disabled={!meta}
+                aria-label="Distribution"
+              >
+                {(meta?.distributions ?? [distro]).map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+              <select value={version} onChange={(e) => setVersion(e.target.value)} disabled={!meta} aria-label="Version">
+                {(meta?.versions ?? [version]).map((v) => (
+                  <option key={v} value={v}>
+                    v{v}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {effective && <EffectivePill onClear={() => setEffective(false)} />}
+            <StatusBadge state={valState} errors={errors} />
+            <a
+              className="btn btn--link btn--icon"
+              href="https://github.com/SLUICIO/otelflow"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="OTelFlow on GitHub"
+              title="OTelFlow on GitHub"
+            >
+              <GitHubMark />
+            </a>
+          </>
+        )}
       </header>
 
       <main
@@ -537,7 +581,7 @@ export default function App() {
         />
       )}
 
-      {shareOpen && (
+      {shareOpen && !edit && (
         <ShareDialog yaml={yamlText} version={version} effective={effective} onClose={() => setShareOpen(false)} />
       )}
 

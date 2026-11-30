@@ -133,7 +133,7 @@ is self-contained, `web/dist` can also be served by any static file host.
 
 | Endpoint | Description |
 | --- | --- |
-| `GET /api/meta` | Supported collector versions + default |
+| `GET /api/meta` | Supported collector versions + default, and `features` (`edit`: the `#edit=` embed) |
 | `GET /api/components?version=` | Component catalog with availability for that version |
 | `POST /api/validate` | `{config, version, distribution?, effective?}` → structured diagnostics |
 
@@ -180,6 +180,8 @@ height stays correct:
   title="OTelFlow — OpenTelemetry Collector pipeline"
 ></iframe>
 ```
+
+**Editing embeds** (`#edit=`, same payload, `&theme=` as above) let an app change a configuration it owns in the full editor: the canvas, component and pipeline dialogs, and the YAML with live diagnostics. The collector version is the payload's and cannot be changed, the distribution is contrib, there is no share, sample or clear, and nothing is kept in the browser's storage. The editor posts to its parent window, and only to a parent on its own origin (serve OTelFlow under a path of your app with `OTELFLOW_PREFIX`, see [Deployment](#deployment)), since the text can hold secrets the user typed: `{type: "otelflow:ready", version}` once the configuration is loaded, then `{type: "otelflow:change", yaml, valid, validating, errors, warnings}` about 300 ms after each edit and after each validation result, with the full text. `validating` is true while that text is still being checked (`valid`, `errors` and `warnings` are then those of the previous text). Edits through the canvas keep every value they do not change as written, including its quoting and comments, so a masked secret such as `"********"` comes back exactly as it went in. Check that an OTelFlow has this mode with `"edit"` in the `features` of `GET /api/meta`.
 
 Because the format is stable and documented, links can also be generated
 programmatically — for example from a repository's collector config in CI,
