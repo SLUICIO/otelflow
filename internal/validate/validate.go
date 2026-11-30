@@ -64,7 +64,38 @@ var knownTopLevel = map[string]bool{
 	"extensions": true, "connectors": true, "service": true,
 }
 
-var componentIDRe = regexp.MustCompile(`^[a-zA-Z][0-9a-zA-Z_]*(/.*)?$`)
+// A component ID is type or type/name, parsed as the collector's
+// component.ID does: around the first '/', each part trimmed of spaces, the
+// type ASCII (a letter, then up to 62 letters, digits or '_'), the name 1 to
+// 1024 bytes with no whitespace, control characters or symbols.
+var (
+	componentTypeRe = regexp.MustCompile(`^[a-zA-Z][0-9a-zA-Z_]{0,62}$`)
+	componentNameRe = regexp.MustCompile(`^[^\pZ\pC\pS]+$`)
+)
+
+// componentIDError says what the collector would reject in id, or "".
+func componentIDError(id string) string {
+	typ, name, hasName := strings.Cut(id, "/")
+	typ = strings.TrimSpace(typ)
+	switch {
+	case typ == "":
+		return "the type before '/' is missing"
+	case !componentTypeRe.MatchString(typ):
+		return fmt.Sprintf("the type '%s' may only hold letters, digits and '_', starting with a letter", typ)
+	case !hasName:
+		return ""
+	}
+	name = strings.TrimSpace(name)
+	switch {
+	case name == "":
+		return "the name after '/' is empty"
+	case len(name) > 1024:
+		return "the name is longer than 1024 bytes"
+	case !componentNameRe.MatchString(name):
+		return fmt.Sprintf("the name '%s' may not hold spaces, control characters or symbols such as + $ = < > | ~ ^ `", name)
+	}
+	return ""
+}
 
 // connectorsMinVersion is when connectors became a supported top-level
 // section in the service config.
@@ -214,8 +245,8 @@ func (v *validator) checkComponentSection(section string, kind registry.Kind, no
 	forEachEntry(node, func(key, val *yaml.Node) {
 		id := key.Value
 		path := section + "." + id
-		if !componentIDRe.MatchString(id) {
-			v.add(SevError, fmt.Sprintf("Invalid component ID '%s'.", id), path, key,
+		if reason := componentIDError(id); reason != "" {
+			v.add(SevError, fmt.Sprintf("Invalid component ID '%s': %s.", id, reason), path, key,
 				"Component IDs have the form 'type' or 'type/name', e.g. 'otlp' or 'otlp/internal'.")
 			return
 		}

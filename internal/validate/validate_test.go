@@ -1511,3 +1511,35 @@ func TestComponentFieldsFromCollector(t *testing.T) {
 		}
 	}
 }
+
+func TestComponentIDs(t *testing.T) {
+	// The collector's own rules (component.ID); each case was checked with
+	// otelcol-contrib 0.166.0 validate.
+	reg := mustRegistry(t)
+	cases := []struct {
+		id    string
+		valid bool
+	}{
+		{"transform/drop-noise", true},
+		{"transform/a.b_c/d", true},
+		{"transform/ünïcode", true},
+		{"transform/(x)", true},
+		{"transform/a:b", true},
+		{"transform/a@b", true},
+		{"transform/a b", false},
+		{"transform/a+b", false},
+		{"transform/a$b", false},
+		{"transform/a|b", false},
+		{"transform/a~b", false},
+		{"transform/", false},
+		{"9transform", false},
+	}
+	for _, c := range cases {
+		cfg := "receivers:\n  otlp:\n    protocols:\n      grpc:\nprocessors:\n  \"" + c.id + "\":\nexporters:\n  debug:\n" +
+			"service:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      processors: [\"" + c.id + "\"]\n      exporters: [debug]\n"
+		msgs := messages(Validate(reg, cfg, "0.166.0", "contrib"))
+		if got := !strings.Contains(msgs, "Invalid component ID"); got != c.valid {
+			t.Errorf("%q: valid %v, want %v:\n%s", c.id, got, c.valid, msgs)
+		}
+	}
+}
