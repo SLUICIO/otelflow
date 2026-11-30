@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror'
 import { yaml } from '@codemirror/lang-yaml'
-import { linter, type Diagnostic as CmDiagnostic } from '@codemirror/lint'
+import { linter, setDiagnostics } from '@codemirror/lint'
 import { EditorView } from '@codemirror/view'
 import { defaultHighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { oneDarkHighlightStyle } from '@codemirror/theme-one-dark'
+import { toEditorDiagnostics } from '../lib/lint'
 import type { Diagnostic } from '../types'
 
 interface Props {
@@ -64,49 +65,32 @@ export function ConfigViewer({ value, dark }: { value: string; dark: boolean }) 
 
 export function Editor({ value, onChange, diagnostics, jumpToLine, onJumped, dark }: Props) {
   const ref = useRef<ReactCodeMirrorRef>(null)
-  const diagRef = useRef(diagnostics)
-  diagRef.current = diagnostics
-
-  // Re-run the linter when new backend diagnostics arrive.
-  const lintExt = useMemo(
-    () =>
-      linter(
-        (view) => {
-          const doc = view.state.doc
-          const out: CmDiagnostic[] = []
-          for (const d of diagRef.current) {
-            if (!d.line || d.line < 1 || d.line > doc.lines) continue
-            const line = doc.line(d.line)
-            const from = Math.min(line.from + Math.max(0, (d.column ?? 1) - 1), line.to)
-            out.push({
-              from,
-              to: line.to,
-              severity: d.severity === 'error' ? 'error' : d.severity === 'warning' ? 'warning' : 'info',
-              message: d.message + (d.hint ? `\n${d.hint}` : ''),
-            })
-          }
-          return out
-        },
-        { delay: 120 },
-      ),
-    [],
-  )
-
+  const diagnosticsRef = useRef(diagnostics)
+  diagnosticsRef.current = diagnostics
+  // The diagnostics come from the validator, not from a lint source: each
+  // new set replaces the markers in the editor, an empty one clears them.
+  // A linter() source would only run again on a document change, so it
+  // left the markers of the last edit standing once the errors were gone.
+  // linter(null) keeps the lint state in the editor's configuration, so it
+  // survives a reconfiguration such as a theme change.
   const extensions = useMemo(
     () => [
       yaml(),
-      lintExt,
+      linter(null),
       chromeTheme(dark),
       syntaxHighlighting(dark ? oneDarkHighlightStyle : defaultHighlightStyle),
     ],
-    [lintExt, dark],
+    [dark],
   )
 
-  // Nudge the linter whenever diagnostics change.
+  const showDiagnostics = useCallback((view: EditorView, diags: Diagnostic[]) => {
+    view.dispatch(setDiagnostics(view.state, toEditorDiagnostics(view.state.doc, diags)))
+  }, [])
+
   useEffect(() => {
     const view = ref.current?.view
-    if (view) view.dispatch({}) // triggers lint refresh via transaction
-  }, [diagnostics])
+    if (view) showDiagnostics(view, diagnostics)
+  }, [diagnostics, extensions, showDiagnostics])
 
   useEffect(() => {
     const view = ref.current?.view
@@ -129,6 +113,7 @@ export function Editor({ value, onChange, diagnostics, jumpToLine, onJumped, dar
         onChange={onChange}
         theme="none"
         extensions={extensions}
+        onCreateEditor={(view) => showDiagnostics(view, diagnosticsRef.current)}
         height="100%"
         style={{ height: '100%' }}
         basicSetup={{ foldGutter: true, highlightActiveLine: true, bracketMatching: true }}
