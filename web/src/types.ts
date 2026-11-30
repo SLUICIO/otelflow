@@ -21,6 +21,8 @@ export interface SchemaNode {
   /** The enum matches in any case. */
   caseInsensitive?: boolean
   maxProperties?: number
+  /** Left out of the effective configuration a collector reports. */
+  omittedFromEffective?: boolean
 }
 
 export interface Connection {

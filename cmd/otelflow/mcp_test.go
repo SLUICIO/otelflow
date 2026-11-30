@@ -66,6 +66,16 @@ func TestMCPServer(t *testing.T) {
 		t.Errorf("rename hint missing: %s", diags)
 	}
 
+	// validate_config with effective: a collector leaves host_metrics'
+	// scrapers out of the effective configuration it reports.
+	noScrapers := "receivers:\n  host_metrics:\nexporters:\n  debug:\nservice:\n  pipelines:\n    metrics:\n      receivers: [host_metrics]\n      exporters: [debug]\n"
+	if out := call("validate_config", map[string]any{"config": noScrapers}); out["valid"] != false {
+		t.Error("host_metrics without scrapers should be invalid as written")
+	}
+	if out := call("validate_config", map[string]any{"config": noScrapers, "effective": true}); out["valid"] != true {
+		t.Errorf("host_metrics without scrapers should be valid as an effective configuration: %v", out["diagnostics"])
+	}
+
 	// search_components: filtered, and empty results are [] not null.
 	out = call("search_components", map[string]any{"query": "file_", "kind": "receiver"})
 	if out["total"].(float64) < 2 {

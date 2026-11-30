@@ -2,6 +2,7 @@ package validate
 
 import (
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 
@@ -1002,6 +1003,34 @@ service:
 	}
 }
 
+const hostMetricsWithoutScrapers = `receivers:
+  host_metrics:
+    collection_interval: 30s
+exporters:
+  debug:
+service:
+  pipelines:
+    metrics:
+      receivers: [host_metrics]
+      exporters: [debug]
+`
+
+func TestHostMetricsWithoutScrapersIsAnErrorAsWritten(t *testing.T) {
+	// The collector refuses to start: "must specify at least one scraper".
+	r := Validate(mustRegistry(t), hostMetricsWithoutScrapers, "0.166.0", "contrib")
+	if r.Valid || !strings.Contains(messages(r), "Missing required field 'scrapers'") {
+		t.Errorf("host_metrics without scrapers should be an error as written, got:\n%s", messages(r))
+	}
+}
+
+func TestHostMetricsWithoutScrapersInEffectiveConfig(t *testing.T) {
+	// The collector never reports scrapers in its effective configuration.
+	r := ValidateWith(mustRegistry(t), hostMetricsWithoutScrapers, Options{Version: "0.166.0", Distribution: "contrib", Effective: true})
+	if len(r.Diagnostics) > 0 {
+		t.Errorf("an effective configuration without scrapers should validate, got:\n%s", messages(r))
+	}
+}
+
 func TestVersionGatedFields(t *testing.T) {
 	reg := mustRegistry(t)
 	keepalive := otlpHTTPConfig(`    keepalive:
@@ -1024,5 +1053,47 @@ func TestVersionGatedFields(t *testing.T) {
 		if c.want != "" && (r.Valid || !strings.Contains(msgs, c.want)) {
 			t.Errorf("%s: expected error %q, got:\n%s", c.name, c.want, msgs)
 		}
+	}
+}
+
+func TestEffectiveConfigRelaxations(t *testing.T) {
+	// Every field in an effective configuration is one the collector wrote,
+	// so an unknown one is a gap in the schema, and "" is an unset field.
+	cfg := otlpHTTPConfig(`    compression: ""
+    some_new_field: 1
+    max_idle_conns: 10`)
+	written := messages(Validate(mustRegistry(t), cfg, "0.166.0", "contrib"))
+	for _, want := range []string{"'compression' must be one of", "Unrecognized field 'some_new_field'", "Field 'max_idle_conns' was removed"} {
+		if !strings.Contains(written, want) {
+			t.Errorf("as written, expected %q, got:\n%s", want, written)
+		}
+	}
+	r := ValidateWith(mustRegistry(t), cfg, Options{Version: "0.166.0", Distribution: "contrib", Effective: true})
+	if len(r.Diagnostics) > 0 {
+		t.Errorf("effective: expected no diagnostics, got:\n%s", messages(r))
+	}
+
+	// Everything else is still checked.
+	r = ValidateWith(mustRegistry(t), otlpHTTPConfig(`    compression: brotli`), Options{Version: "0.166.0", Distribution: "contrib", Effective: true})
+	if r.Valid {
+		t.Errorf("effective: a wrong enum value should still be an error, got:\n%s", messages(r))
+	}
+}
+
+func TestEffectiveConfigFromCollector(t *testing.T) {
+	// What otelcol-contrib v0.166.0 itself prints for a working
+	// configuration: in effective mode not one diagnostic; as written, only
+	// the scrapers the collector leaves out.
+	b, err := os.ReadFile("testdata/effective-v0.166.0.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	reg := mustRegistry(t)
+	if r := ValidateWith(reg, string(b), Options{Version: "0.166.0", Distribution: "contrib", Effective: true}); len(r.Diagnostics) > 0 {
+		t.Errorf("effective: expected no diagnostics, got:\n%s", messages(r))
+	}
+	r := Validate(reg, string(b), "0.166.0", "contrib")
+	if len(r.Diagnostics) != 1 || !strings.Contains(r.Diagnostics[0].Message, "Missing required field 'scrapers'") {
+		t.Errorf("as written: expected only the missing scrapers, got:\n%s", messages(r))
 	}
 }

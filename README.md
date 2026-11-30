@@ -132,7 +132,7 @@ is self-contained, `web/dist` can also be served by any static file host.
 | --- | --- |
 | `GET /api/meta` | Supported collector versions + default |
 | `GET /api/components?version=` | Component catalog with availability for that version |
-| `POST /api/validate` | `{config, version}` → structured diagnostics |
+| `POST /api/validate` | `{config, version, distribution?, effective?}` → structured diagnostics |
 
 ## Sharing and embedding
 
@@ -153,6 +153,8 @@ data is a deflate-raw compressed, base64url-encoded JSON object
 `{"v": "<collector version>", "c": "<yaml>"}` (`0` is the uncompressed
 fallback). Links are immutable snapshots: editing the configuration
 afterwards does not change what a previously shared link shows.
+
+Add `"e": true` when the YAML is a collector's **effective configuration**, the one it reports about itself over OpAMP (or prints with `print-config`), rather than one written by hand. The collector writes that by marshalling its running configuration back out: it leaves out some fields (a `host_metrics` receiver's `scrapers`), writes every field it has with its default, and writes unset strings as `""`. With `e` set, OTelFlow skips the checks that cannot hold for such a configuration and marks it "effective config". The same option is `effective` on `POST /api/validate` and the MCP `validate_config` tool, and `-effective` on `otelflow validate`.
 
 **Embeds** render a read-only view for other pages — same payload,
 `#embed=` instead of `#share=` — with the collector version, live

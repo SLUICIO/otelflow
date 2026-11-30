@@ -36,6 +36,7 @@ type validateIn struct {
 	Config       string `json:"config" jsonschema:"OpenTelemetry Collector configuration YAML to validate"`
 	Version      string `json:"version,omitempty" jsonschema:"collector version to validate against (e.g. 0.157.0); empty = newest supported"`
 	Distribution string `json:"distribution,omitempty" jsonschema:"collector distribution: contrib (default) or core"`
+	Effective    bool   `json:"effective,omitempty" jsonschema:"true when the configuration is a collector's effective configuration (reported over OpAMP or by print-config) rather than one written by hand; skips checks for fields the collector leaves out when it reports itself"`
 }
 
 type validateOut struct {
@@ -111,7 +112,7 @@ func buildMCPServer(reg *registry.Registry) *mcp.Server {
 		if !reg.ValidDistribution(distro) {
 			distro = "contrib"
 		}
-		res := validate.Validate(reg, in.Config, v, distro)
+		res := validate.ValidateWith(reg, in.Config, validate.Options{Version: v, Distribution: distro, Effective: in.Effective})
 		return nil, validateOut{Valid: res.Valid, Version: v, Diagnostics: res.Diagnostics}, nil
 	})
 

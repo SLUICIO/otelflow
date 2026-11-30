@@ -82,6 +82,9 @@ export default function App() {
     shareHash ? '' : (localStorage.getItem(LS_YAML) ?? SAMPLE_CONFIG),
   )
   const [shareOpen, setShareOpen] = useState(false)
+  // A collector's effective configuration (share payload e: true), checked
+  // with the checks it cannot satisfy relaxed. Never remembered locally.
+  const [effective, setEffective] = useState(false)
   const sharedVersionRef = useRef<string>('')
   const [diagnostics, setDiagnostics] = useState<Diagnostic[]>([])
   const [valState, setValState] = useState<ValState>('pending')
@@ -141,6 +144,7 @@ export default function App() {
       }
       sharedVersionRef.current = cfg.version
       setYamlText(cfg.yaml)
+      setEffective(!!cfg.effective)
       if (cfg.version) setVersion(cfg.version)
       // Clear the fragment in the full app so later edits don't sit under a
       // stale share URL. The embed keeps it — it is the whole page state.
@@ -165,6 +169,7 @@ export default function App() {
       decodeShare(h.payload).then((cfg) => {
         if (!cfg) return
         setYamlText(cfg.yaml)
+        setEffective(!!cfg.effective)
         if (cfg.version) setVersion(cfg.version)
         if (h.mode === 'share') {
           history.replaceState(null, '', window.location.pathname)
@@ -212,7 +217,7 @@ export default function App() {
     setValState('pending')
     const seq = ++validateSeq.current
     const t = setTimeout(() => {
-      validateConfig(yamlText, version, distro)
+      validateConfig(yamlText, version, distro, effective)
         .then((r) => {
           if (validateSeq.current !== seq) return
           setDiagnostics(r.diagnostics)
@@ -223,7 +228,7 @@ export default function App() {
         })
     }, 350)
     return () => clearTimeout(t)
-  }, [yamlText, version, distro])
+  }, [yamlText, version, distro, effective])
 
   const model = useMemo(() => parseConfigModel(yamlText), [yamlText])
 
@@ -325,6 +330,7 @@ export default function App() {
             <span className="brand-name" style={{ fontSize: 13 }}>OTelFlow</span>
           </span>
           {version && <span className="pill pill--outline">collector v{version}</span>}
+          {effective && <EffectivePill />}
           <StatusBadge state={valState} errors={errors} />
           <VersionLink />
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
@@ -396,6 +402,7 @@ export default function App() {
             ))}
           </select>
         </div>
+        {effective && <EffectivePill onClear={() => setEffective(false)} />}
         <StatusBadge state={valState} errors={errors} />
         <a
           className="btn btn--link btn--icon"
@@ -531,7 +538,7 @@ export default function App() {
       )}
 
       {shareOpen && (
-        <ShareDialog yaml={yamlText} version={version} onClose={() => setShareOpen(false)} />
+        <ShareDialog yaml={yamlText} version={version} effective={effective} onClose={() => setShareOpen(false)} />
       )}
 
       {pipelineDialog && (
@@ -616,6 +623,31 @@ function StatusBadge({ state, errors }: { state: ValState; errors: number }) {
         </span>
       )
   }
+}
+
+const EFFECTIVE_TITLE =
+  'The effective configuration a running collector reported about itself. It leaves out some fields ' +
+  "(a receiver's scrapers) and fills in defaults, so checks for those are relaxed."
+
+/** Marks a collector's effective configuration; in the app, a click checks it as written. */
+function EffectivePill({ onClear }: { onClear?: () => void }) {
+  if (!onClear) {
+    return (
+      <span className="pill pill--outline" title={EFFECTIVE_TITLE}>
+        effective config
+      </span>
+    )
+  }
+  return (
+    <button
+      type="button"
+      className="pill pill--outline"
+      title={`${EFFECTIVE_TITLE} Click to check it as a configuration written by hand.`}
+      onClick={onClear}
+    >
+      effective config ×
+    </button>
+  )
 }
 
 /** Copies the embedded configuration; honest about failure. */

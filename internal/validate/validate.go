@@ -71,10 +71,11 @@ var componentIDRe = regexp.MustCompile(`^[a-zA-Z][0-9a-zA-Z_]*(/.*)?$`)
 const connectorsMinVersion = "0.71.0"
 
 type validator struct {
-	reg     *registry.Registry
-	version string
-	distro  string
-	diags   []Diagnostic
+	reg       *registry.Registry
+	version   string
+	distro    string
+	effective bool
+	diags     []Diagnostic
 
 	// defined[kind][fullID] -> key node, for reference checks and
 	// unused-component warnings.
@@ -99,13 +100,41 @@ type authRef struct {
 	node  *yaml.Node
 }
 
+// Options select what a configuration is checked against.
+type Options struct {
+	// Version is the collector version, e.g. "0.166.0".
+	Version string
+	// Distribution is "core" or "contrib"; "" skips distribution checks.
+	Distribution string
+	// Effective marks the configuration as one a running collector reported
+	// about itself (its effective configuration over OpAMP, or
+	// `otelcol print-config`), not one a person wrote. The collector builds
+	// it by marshalling its typed configuration back out, which changes
+	// what a check can conclude from it:
+	//   - It leaves out fields it cannot marshal (host_metrics' scrapers),
+	//     so a required field marked omittedFromEffective may be missing.
+	//   - It writes every field it has, defaults included, so a field the
+	//     schema does not know, or knows only for other versions, is a gap
+	//     in the schema rather than a typo, and is not reported.
+	//   - It writes an unset string as "", so an empty value passes an enum.
+	// Everything else is checked as for a written configuration.
+	Effective bool
+}
+
 // Validate checks a raw YAML collector config against the registry for the
 // given collector version and distribution ("" skips distribution checks).
 func Validate(reg *registry.Registry, configYAML, version, distro string) Result {
+	return ValidateWith(reg, configYAML, Options{Version: version, Distribution: distro})
+}
+
+// ValidateWith checks a raw YAML collector config with the given options.
+func ValidateWith(reg *registry.Registry, configYAML string, opts Options) Result {
+	version := opts.Version
 	v := &validator{
 		reg:            reg,
 		version:        version,
-		distro:         distro,
+		distro:         opts.Distribution,
+		effective:      opts.Effective,
 		defined:        map[registry.Kind]map[string]*yaml.Node{},
 		used:           map[registry.Kind]map[string]bool{},
 		connAsExporter: map[string]bool{},
@@ -648,6 +677,10 @@ type schema struct {
 	CaseInsensitive bool `json:"caseInsensitive"`
 	// MaxProperties caps the entries of an object; 0 means it must be {}.
 	MaxProperties *int `json:"maxProperties"`
+	// OmittedFromEffective marks a field the collector leaves out when it
+	// reports its effective configuration, so a required one is not
+	// required there (see Options.Effective).
+	OmittedFromEffective bool `json:"omittedFromEffective"`
 }
 
 // availableIn reports whether the field (or alternative) exists in version.
@@ -700,7 +733,7 @@ func (v *validator) checkSchemaNode(s *schema, node *yaml.Node, path string) {
 			if present[req] {
 				continue
 			}
-			if p := s.Properties[req]; p != nil && !p.availableIn(v.version) {
+			if p := s.Properties[req]; p != nil && (!p.availableIn(v.version) || (v.effective && p.OmittedFromEffective)) {
 				continue
 			}
 			v.add(SevError, fmt.Sprintf("Missing required field '%s'.", req), path, node, "")
@@ -749,12 +782,12 @@ func (v *validator) checkSchemaNode(s *schema, node *yaml.Node, path string) {
 		}
 		forEachEntry(node, func(k, val *yaml.Node) {
 			sub, known := s.Properties[k.Value]
-			if known && !sub.availableIn(v.version) {
+			if known && !sub.availableIn(v.version) && !v.effective {
 				v.add(SevError, fieldVersionMessage(k.Value, sub, v.version), path+"."+k.Value, k, sub.Description)
 				return
 			}
 			if !known {
-				if !s.AdditionalProperties && len(s.Properties) > 0 {
+				if !s.AdditionalProperties && len(s.Properties) > 0 && !v.effective {
 					v.add(SevWarning, fmt.Sprintf("Unrecognized field '%s'.", k.Value), path+"."+k.Value, k,
 						knownFieldsHint(s))
 				}
@@ -786,6 +819,9 @@ func (v *validator) checkSchemaNode(s *schema, node *yaml.Node, path string) {
 		if node.Kind != yaml.ScalarNode {
 			v.add(SevError, fmt.Sprintf("'%s' must be a string.", lastSegment(path)), path, node, shapeHint)
 			return
+		}
+		if v.effective && node.Value == "" {
+			return // an unset field, marshalled as its zero value
 		}
 		if len(s.Enum) > 0 && !enumContains(s.Enum, node.Value, s.CaseInsensitive) {
 			v.add(SevError, fmt.Sprintf("'%s' must be one of: %s.", lastSegment(path), strings.Join(s.Enum, ", ")), path, node, "")

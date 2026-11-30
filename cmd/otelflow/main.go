@@ -55,7 +55,7 @@ func usage() {
 	fmt.Fprint(os.Stderr, `otelflow — OpenTelemetry Collector configuration tools, offline
 
 Usage:
-  otelflow validate <config.yaml|-> [-version X.Y.Z] [-distro contrib|core] [-json]
+  otelflow validate [-version X.Y.Z] [-distro contrib|core] [-effective] [-json] <config.yaml|->
   otelflow components [-query q] [-kind receiver|processor|exporter|extension|connector]
                       [-signal traces|metrics|logs] [-version X.Y.Z] [-distro contrib|core] [-json]
   otelflow versions
@@ -98,13 +98,14 @@ func cmdValidate(reg *registry.Registry, args []string) {
 	version := fs.String("version", "", "collector version (default: newest supported)")
 	distro := fs.String("distro", "contrib", "collector distribution: contrib or core")
 	asJSON := fs.Bool("json", false, "machine-readable JSON output")
+	effective := fs.Bool("effective", false, "the configuration is one a collector reported (OpAMP effective config, print-config), not one written by hand")
 	_ = fs.Parse(args)
 	if fs.NArg() != 1 {
 		fatal(fmt.Errorf("expected a config file path (or - for stdin)"))
 	}
 	cfg := readInput(fs.Arg(0))
 	v := resolveVersion(reg, *version)
-	result := validate.Validate(reg, cfg, v, *distro)
+	result := validate.ValidateWith(reg, cfg, validate.Options{Version: v, Distribution: *distro, Effective: *effective})
 
 	if *asJSON {
 		out, _ := json.MarshalIndent(result, "", "  ")

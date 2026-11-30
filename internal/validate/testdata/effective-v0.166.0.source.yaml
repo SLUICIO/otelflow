@@ -1,0 +1,59 @@
+extensions:
+  opamp:
+    server:
+      ws:
+        endpoint: wss://example.invalid:4320/api/v1/opamp
+        headers:
+          Authorization: "Bearer abc"
+    capabilities:
+      reports_effective_config: true
+      reports_health: true
+  health_check: {}
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+  host_metrics:
+    collection_interval: 30s
+    scrapers:
+      cpu: {}
+      memory: {}
+processors:
+  batch: {}
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+  resource_detection:
+    detectors: [env, system]
+exporters:
+  otlp_http/sluicio:
+    endpoint: https://ingest.example.invalid
+    compression: gzip
+    headers:
+      Authorization: "Bearer xyz"
+  otlp_grpc/backend:
+    endpoint: backend.example.invalid:4317
+    headers:
+      x-token: abc
+  debug: {}
+service:
+  extensions: [opamp, health_check]
+  telemetry:
+    metrics:
+      level: normal
+  pipelines:
+    metrics:
+      receivers: [host_metrics, otlp]
+      processors: [memory_limiter, resource_detection, batch]
+      exporters: [otlp_http/sluicio]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_grpc/backend, debug]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_http/sluicio]

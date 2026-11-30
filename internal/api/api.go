@@ -67,6 +67,9 @@ type validateRequest struct {
 	Config       string `json:"config"`
 	Version      string `json:"version"`
 	Distribution string `json:"distribution"`
+	// Effective: the configuration is a collector's effective configuration
+	// (see validate.Options.Effective).
+	Effective bool `json:"effective"`
 }
 
 func (s *Server) handleValidate(w http.ResponseWriter, r *http.Request) {
@@ -89,7 +92,9 @@ func (s *Server) handleValidate(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid distribution: "+req.Distribution)
 		return
 	}
-	writeJSON(w, http.StatusOK, validate.Validate(s.reg, req.Config, req.Version, req.Distribution))
+	writeJSON(w, http.StatusOK, validate.ValidateWith(s.reg, req.Config, validate.Options{
+		Version: req.Version, Distribution: req.Distribution, Effective: req.Effective,
+	}))
 }
 
 // CORS wraps a handler with permissive CORS for local development, where the

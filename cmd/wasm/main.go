@@ -75,7 +75,7 @@ func main() {
 
 	js.Global().Set("otelflowValidate", safe(func(args []js.Value) any {
 		if len(args) < 2 {
-			return marshal(map[string]any{"error": "expected (config, version, distribution?)"})
+			return marshal(map[string]any{"error": "expected (config, version, distribution?, effective?)"})
 		}
 		version := args[1].String()
 		if version == "" || !reg.ValidVersion(version) {
@@ -85,7 +85,10 @@ func main() {
 		if len(args) > 2 && reg.ValidDistribution(args[2].String()) {
 			distro = args[2].String()
 		}
-		return marshal(validate.Validate(reg, args[0].String(), version, distro))
+		effective := len(args) > 3 && args[3].Type() == js.TypeBoolean && args[3].Bool()
+		return marshal(validate.ValidateWith(reg, args[0].String(), validate.Options{
+			Version: version, Distribution: distro, Effective: effective,
+		}))
 	}))
 
 	// Keep the Go runtime alive; the registered functions are the program.

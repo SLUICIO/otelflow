@@ -22,6 +22,7 @@ function embedHeight(view: EmbedView, yaml: string): number {
 interface Props {
   yaml: string
   version: string
+  effective: boolean
   onClose: () => void
 }
 
@@ -35,16 +36,16 @@ const EMBED_VIEWS: { value: EmbedView; label: string }[] = [
   { value: 'both', label: 'Visual + configuration' },
 ]
 
-export function ShareDialog({ yaml, version, onClose }: Props) {
+export function ShareDialog({ yaml, version, effective, onClose }: Props) {
   const [link, setLink] = useState('')
   const [embedView, setEmbedView] = useState<EmbedView>('canvas')
   const [embedTheme, setEmbedTheme] = useState<EmbedTheme | 'auto'>('auto')
 
   useEffect(() => {
-    encodeShare({ yaml, version }).then((payload) => {
+    encodeShare({ yaml, version, effective }).then((payload) => {
       setLink(`${window.location.origin}${window.location.pathname}#share=${payload}`)
     })
-  }, [yaml, version])
+  }, [yaml, version, effective])
 
   const height = useMemo(() => embedHeight(embedView, yaml), [embedView, yaml])
   const embedSrc =

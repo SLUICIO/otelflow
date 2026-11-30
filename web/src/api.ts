@@ -61,6 +61,7 @@ export function validateConfig(
   config: string,
   version: string,
   distribution: string,
+  effective = false,
 ): Promise<ValidationResult> {
-  return call(() => window.otelflowValidate(config, version, distribution))
+  return call(() => window.otelflowValidate(config, version, distribution, effective))
 }

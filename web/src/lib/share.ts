@@ -6,12 +6,15 @@
  *
  * Payload format: "<kind>.<base64url>" where kind 1 = deflate-raw
  * compressed, 0 = plain UTF-8 (fallback for browsers without
- * CompressionStream).
+ * CompressionStream), of the JSON {v: version, c: yaml, e?: true}. e marks
+ * a collector's effective configuration (what it reports about itself over
+ * OpAMP), which is validated with the checks it cannot satisfy relaxed.
  */
 
 export interface SharedConfig {
   yaml: string
   version: string
+  effective?: boolean
 }
 
 export type EmbedView = 'canvas' | 'config' | 'both'
@@ -37,7 +40,9 @@ export function parseShareHash(): {
 }
 
 export async function encodeShare(cfg: SharedConfig): Promise<string> {
-  const raw = new TextEncoder().encode(JSON.stringify({ v: cfg.version, c: cfg.yaml }))
+  const raw = new TextEncoder().encode(
+    JSON.stringify(cfg.effective ? { v: cfg.version, c: cfg.yaml, e: true } : { v: cfg.version, c: cfg.yaml }),
+  )
   if (typeof CompressionStream !== 'undefined') {
     const deflated = await pipe(raw, new CompressionStream('deflate-raw'))
     return '1.' + toB64Url(deflated)
@@ -53,9 +58,9 @@ export async function decodeShare(payload: string): Promise<SharedConfig | null>
     const bytes = fromB64Url(payload.slice(dot + 1))
     const raw =
       kind === '1' ? await pipe(bytes, new DecompressionStream('deflate-raw')) : bytes
-    const obj = JSON.parse(new TextDecoder().decode(raw)) as { v?: unknown; c?: unknown }
+    const obj = JSON.parse(new TextDecoder().decode(raw)) as { v?: unknown; c?: unknown; e?: unknown }
     if (typeof obj?.c !== 'string') return null
-    return { yaml: obj.c, version: typeof obj.v === 'string' ? obj.v : '' }
+    return { yaml: obj.c, version: typeof obj.v === 'string' ? obj.v : '', effective: obj.e === true }
   } catch {
     return null
   }

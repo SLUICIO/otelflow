@@ -506,7 +506,8 @@
           "scrapers": {
             "type": "object",
             "description": "Enable individual scrapers (cpu, memory, disk, filesystem, network, load, paging, processes, process).",
-            "additionalProperties": true
+            "additionalProperties": true,
+            "omittedFromEffective": true
           },
           "initial_delay": {
             "type": "duration",
