@@ -120,8 +120,32 @@
                       "reload_interval": {
                         "type": "duration"
                       },
-                      "reload_client_ca_file": {
-                        "type": "bool"
+                      "client_ca_file_reload": {
+                        "type": "bool",
+                        "description": "Reload the ClientCAs file when it is modified (optional, default false)"
+                      },
+                      "tpm": {
+                        "type": "object",
+                        "properties": {
+                          "auth": {
+                            "type": "string",
+                            "secret": true,
+                            "description": "The authorization value of the TLS key stored in the TPM."
+                          },
+                          "enabled": {
+                            "type": "bool"
+                          },
+                          "owner_auth": {
+                            "type": "string",
+                            "secret": true,
+                            "description": "The owner authorization value of the TPM."
+                          },
+                          "path": {
+                            "type": "string",
+                            "description": "The path to the TPM device or Unix domain socket."
+                          }
+                        },
+                        "description": "Trusted platform module configuration"
                       }
                     }
                   },
@@ -147,6 +171,44 @@
                   "include_metadata": {
                     "type": "bool",
                     "description": "Propagate client metadata (for use with metadata_keys batching)."
+                  },
+                  "listener_middleware": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Specifies the name of the extension to use."
+                      }
+                    },
+                    "description": "Listener middleware is a handler customizing how the server will listen for connections over TCP."
+                  },
+                  "max_concurrent_streams": {
+                    "type": "int",
+                    "description": "Sets the limit on the number of concurrent streams to each ServerTransport."
+                  },
+                  "middlewares": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Specifies the name of the extension to use."
+                        }
+                      },
+                      "description": "Middleware defines the extension ID for a middleware component."
+                    },
+                    "description": "Middlewares for the gRPC server."
+                  },
+                  "dialer": {
+                    "type": "object",
+                    "properties": {
+                      "timeout": {
+                        "type": "duration",
+                        "description": "The maximum amount of time a dial will wait for a connect to complete."
+                      }
+                    },
+                    "description": "Contains options for connecting to an address."
                   }
                 }
               },
@@ -194,6 +256,13 @@
                       "max_age": {
                         "type": "int",
                         "description": "Preflight cache seconds."
+                      },
+                      "exposed_headers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Sets the value of the Access-Control-Expose-Headers response header, indicating which headers are safe to expose to the API of a CORS response."
                       }
                     }
                   },
@@ -249,8 +318,32 @@
                       "reload_interval": {
                         "type": "duration"
                       },
-                      "reload_client_ca_file": {
-                        "type": "bool"
+                      "client_ca_file_reload": {
+                        "type": "bool",
+                        "description": "Reload the ClientCAs file when it is modified (optional, default false)"
+                      },
+                      "tpm": {
+                        "type": "object",
+                        "properties": {
+                          "auth": {
+                            "type": "string",
+                            "secret": true,
+                            "description": "The authorization value of the TLS key stored in the TPM."
+                          },
+                          "enabled": {
+                            "type": "bool"
+                          },
+                          "owner_auth": {
+                            "type": "string",
+                            "secret": true,
+                            "description": "The owner authorization value of the TPM."
+                          },
+                          "path": {
+                            "type": "string",
+                            "description": "The path to the TPM device or Unix domain socket."
+                          }
+                        },
+                        "description": "Trusted platform module configuration"
                       }
                     }
                   },
@@ -260,6 +353,13 @@
                       "authenticator": {
                         "type": "string",
                         "description": "ID of a server auth extension."
+                      },
+                      "request_params": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "A list of parameters that should be extracted from the request and added to the context."
                       }
                     }
                   },
@@ -331,6 +431,30 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "listener_middleware": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Specifies the name of the extension to use."
+                      }
+                    },
+                    "description": "Listener middleware is a handler customizing how the server will listen for connections over TCP."
+                  },
+                  "middlewares": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Specifies the name of the extension to use."
+                        }
+                      },
+                      "description": "Middleware defines the extension ID for a middleware component."
+                    },
+                    "description": "Used to add custom functionality to the HTTP server."
                   }
                 }
               }
@@ -363,6 +487,165 @@
                   "endpoint": {
                     "type": "string",
                     "default": "0.0.0.0:14250"
+                  },
+                  "auth": {
+                    "type": "object",
+                    "properties": {
+                      "authenticator": {
+                        "type": "string",
+                        "description": "ID of the auth extension to use.",
+                        "examples": [
+                          "basicauth/client"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "authenticator"
+                    ],
+                    "description": "Auth for this receiver"
+                  },
+                  "include_metadata": {
+                    "type": "bool",
+                    "description": "Propagate the client metadata of incoming requests to downstream consumers."
+                  },
+                  "keepalive": {
+                    "type": "object",
+                    "description": "Keepalive anchor for all the settings related to keepalive."
+                  },
+                  "listener_middleware": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Specifies the name of the extension to use."
+                      }
+                    },
+                    "description": "Listener middleware is a handler customizing how the server will listen for connections over TCP."
+                  },
+                  "max_concurrent_streams": {
+                    "type": "int",
+                    "description": "Sets the limit on the number of concurrent streams to each ServerTransport."
+                  },
+                  "max_recv_msg_size_mib": {
+                    "type": "int",
+                    "description": "Sets the maximum size (in MiB) of messages accepted by the server."
+                  },
+                  "middlewares": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Specifies the name of the extension to use."
+                        }
+                      },
+                      "description": "Middleware defines the extension ID for a middleware component."
+                    },
+                    "description": "Middlewares for the gRPC server."
+                  },
+                  "read_buffer_size": {
+                    "type": "int",
+                    "description": "Read buffer size in bytes."
+                  },
+                  "tls": {
+                    "type": "object",
+                    "properties": {
+                      "ca_file": {
+                        "type": "string"
+                      },
+                      "cert_file": {
+                        "type": "string"
+                      },
+                      "key_file": {
+                        "type": "string"
+                      },
+                      "client_ca_file": {
+                        "type": "string"
+                      },
+                      "ca_pem": {
+                        "type": "string"
+                      },
+                      "cert_pem": {
+                        "type": "string"
+                      },
+                      "key_pem": {
+                        "type": "string"
+                      },
+                      "include_system_ca_certs_pool": {
+                        "type": "bool"
+                      },
+                      "min_version": {
+                        "type": "string",
+                        "examples": [
+                          "1.2"
+                        ]
+                      },
+                      "max_version": {
+                        "type": "string"
+                      },
+                      "cipher_suites": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "curve_preferences": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "reload_interval": {
+                        "type": "duration"
+                      },
+                      "client_ca_file_reload": {
+                        "type": "bool",
+                        "description": "Reload the ClientCAs file when it is modified (optional, default false)"
+                      },
+                      "tpm": {
+                        "type": "object",
+                        "properties": {
+                          "auth": {
+                            "type": "string",
+                            "secret": true,
+                            "description": "The authorization value of the TLS key stored in the TPM."
+                          },
+                          "enabled": {
+                            "type": "bool"
+                          },
+                          "owner_auth": {
+                            "type": "string",
+                            "secret": true,
+                            "description": "The owner authorization value of the TPM."
+                          },
+                          "path": {
+                            "type": "string",
+                            "description": "The path to the TPM device or Unix domain socket."
+                          }
+                        },
+                        "description": "Trusted platform module configuration"
+                      }
+                    },
+                    "description": "Configures the protocol to use TLS."
+                  },
+                  "write_buffer_size": {
+                    "type": "int",
+                    "description": "Write buffer size in bytes."
+                  },
+                  "dialer": {
+                    "type": "object",
+                    "properties": {
+                      "timeout": {
+                        "type": "duration",
+                        "description": "The maximum amount of time a dial will wait for a connect to complete."
+                      }
+                    },
+                    "description": "Contains options for connecting to an address."
+                  },
+                  "transport": {
+                    "type": "string",
+                    "description": "Network transport, e.g. tcp, tcp4, tcp6 or unix."
                   }
                 }
               },
@@ -372,6 +655,235 @@
                   "endpoint": {
                     "type": "string",
                     "default": "0.0.0.0:14268"
+                  },
+                  "auth": {
+                    "type": "object",
+                    "properties": {
+                      "authenticator": {
+                        "type": "string",
+                        "description": "ID of a server auth extension."
+                      },
+                      "request_params": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "A list of parameters that should be extracted from the request and added to the context."
+                      }
+                    },
+                    "description": "Auth for this receiver"
+                  },
+                  "compression_algorithms": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Configures the list of compression algorithms the server can accept."
+                  },
+                  "cors": {
+                    "type": "object",
+                    "properties": {
+                      "allowed_origins": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Origins allowed; wildcards with *."
+                      },
+                      "allowed_headers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "max_age": {
+                        "type": "int",
+                        "description": "Preflight cache seconds."
+                      },
+                      "exposed_headers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Sets the value of the Access-Control-Expose-Headers response header, indicating which headers are safe to expose to the API of a CORS response."
+                      }
+                    },
+                    "description": "Configures the server for HTTP cross-origin resource sharing (CORS)."
+                  },
+                  "include_metadata": {
+                    "type": "bool",
+                    "description": "Propagate the client metadata of incoming requests to downstream consumers."
+                  },
+                  "keepalive": {
+                    "type": "object",
+                    "added": "0.160.0",
+                    "properties": {
+                      "enabled": {
+                        "type": "bool",
+                        "default": true,
+                        "description": "Set to false to disable HTTP keep-alives."
+                      },
+                      "idle_timeout": {
+                        "type": "duration"
+                      }
+                    },
+                    "description": "Keepalive settings for the HTTP server."
+                  },
+                  "listener_middleware": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Specifies the name of the extension to use."
+                      }
+                    },
+                    "description": "Listener middleware is a handler customizing how the server will listen for connections over TCP."
+                  },
+                  "max_request_body_size": {
+                    "type": "int",
+                    "description": "Sets the maximum request body size in bytes."
+                  },
+                  "middlewares": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Specifies the name of the extension to use."
+                        }
+                      },
+                      "description": "Middleware defines the extension ID for a middleware component."
+                    },
+                    "description": "Used to add custom functionality to the HTTP server."
+                  },
+                  "read_header_timeout": {
+                    "type": "duration",
+                    "description": "The amount of time allowed to read request headers."
+                  },
+                  "read_timeout": {
+                    "type": "duration",
+                    "description": "The maximum duration for reading the entire request, including the body."
+                  },
+                  "response_headers": {
+                    "type": "map",
+                    "values": {
+                      "type": "string"
+                    },
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "added": "0.139.0",
+                        "description": "The same pairs as a list of name/value entries.",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "description": "Additional headers attached to each HTTP response sent to the client."
+                  },
+                  "tls": {
+                    "type": "object",
+                    "properties": {
+                      "ca_file": {
+                        "type": "string"
+                      },
+                      "cert_file": {
+                        "type": "string"
+                      },
+                      "key_file": {
+                        "type": "string"
+                      },
+                      "client_ca_file": {
+                        "type": "string"
+                      },
+                      "ca_pem": {
+                        "type": "string"
+                      },
+                      "cert_pem": {
+                        "type": "string"
+                      },
+                      "key_pem": {
+                        "type": "string"
+                      },
+                      "include_system_ca_certs_pool": {
+                        "type": "bool"
+                      },
+                      "min_version": {
+                        "type": "string",
+                        "examples": [
+                          "1.2"
+                        ]
+                      },
+                      "max_version": {
+                        "type": "string"
+                      },
+                      "cipher_suites": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "curve_preferences": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "reload_interval": {
+                        "type": "duration"
+                      },
+                      "client_ca_file_reload": {
+                        "type": "bool",
+                        "description": "Reload the ClientCAs file when it is modified (optional, default false)"
+                      },
+                      "tpm": {
+                        "type": "object",
+                        "properties": {
+                          "auth": {
+                            "type": "string",
+                            "secret": true,
+                            "description": "The authorization value of the TLS key stored in the TPM."
+                          },
+                          "enabled": {
+                            "type": "bool"
+                          },
+                          "owner_auth": {
+                            "type": "string",
+                            "secret": true,
+                            "description": "The owner authorization value of the TPM."
+                          },
+                          "path": {
+                            "type": "string",
+                            "description": "The path to the TPM device or Unix domain socket."
+                          }
+                        },
+                        "description": "Trusted platform module configuration"
+                      }
+                    },
+                    "description": "TLS struct exposes TLS client configuration."
+                  },
+                  "write_timeout": {
+                    "type": "duration",
+                    "description": "The maximum duration before timing out writes of the response."
+                  },
+                  "transport": {
+                    "type": "string",
+                    "enum": [
+                      "tcp",
+                      "tcp4",
+                      "tcp6",
+                      "unix"
+                    ],
+                    "default": "tcp"
                   }
                 }
               },
@@ -381,6 +893,18 @@
                   "endpoint": {
                     "type": "string",
                     "default": "0.0.0.0:6831"
+                  },
+                  "max_packet_size": {
+                    "type": "int"
+                  },
+                  "queue_size": {
+                    "type": "int"
+                  },
+                  "socket_buffer_size": {
+                    "type": "int"
+                  },
+                  "workers": {
+                    "type": "int"
                   }
                 }
               },
@@ -390,6 +914,18 @@
                   "endpoint": {
                     "type": "string",
                     "default": "0.0.0.0:6832"
+                  },
+                  "max_packet_size": {
+                    "type": "int"
+                  },
+                  "queue_size": {
+                    "type": "int"
+                  },
+                  "socket_buffer_size": {
+                    "type": "int"
+                  },
+                  "workers": {
+                    "type": "int"
                   }
                 }
               }
@@ -424,6 +960,235 @@
             "type": "bool",
             "default": false,
             "description": "Parse string tags into typed values."
+          },
+          "auth": {
+            "type": "object",
+            "properties": {
+              "authenticator": {
+                "type": "string",
+                "description": "ID of a server auth extension."
+              },
+              "request_params": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "A list of parameters that should be extracted from the request and added to the context."
+              }
+            },
+            "description": "Auth for this receiver"
+          },
+          "compression_algorithms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Configures the list of compression algorithms the server can accept."
+          },
+          "cors": {
+            "type": "object",
+            "properties": {
+              "allowed_origins": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Origins allowed; wildcards with *."
+              },
+              "allowed_headers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "max_age": {
+                "type": "int",
+                "description": "Preflight cache seconds."
+              },
+              "exposed_headers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Sets the value of the Access-Control-Expose-Headers response header, indicating which headers are safe to expose to the API of a CORS response."
+              }
+            },
+            "description": "Configures the server for HTTP cross-origin resource sharing (CORS)."
+          },
+          "include_metadata": {
+            "type": "bool",
+            "description": "Propagate the client metadata of incoming requests to downstream consumers."
+          },
+          "keepalive": {
+            "type": "object",
+            "added": "0.160.0",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": true,
+                "description": "Set to false to disable HTTP keep-alives."
+              },
+              "idle_timeout": {
+                "type": "duration"
+              }
+            },
+            "description": "Keepalive settings for the HTTP server."
+          },
+          "listener_middleware": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Specifies the name of the extension to use."
+              }
+            },
+            "description": "Listener middleware is a handler customizing how the server will listen for connections over TCP."
+          },
+          "max_request_body_size": {
+            "type": "int",
+            "description": "Sets the maximum request body size in bytes."
+          },
+          "middlewares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Specifies the name of the extension to use."
+                }
+              },
+              "description": "Middleware defines the extension ID for a middleware component."
+            },
+            "description": "Used to add custom functionality to the HTTP server."
+          },
+          "read_header_timeout": {
+            "type": "duration",
+            "description": "The amount of time allowed to read request headers."
+          },
+          "read_timeout": {
+            "type": "duration",
+            "description": "The maximum duration for reading the entire request, including the body."
+          },
+          "response_headers": {
+            "type": "map",
+            "values": {
+              "type": "string"
+            },
+            "anyOf": [
+              {
+                "type": "array",
+                "added": "0.139.0",
+                "description": "The same pairs as a list of name/value entries.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ],
+            "description": "Additional headers attached to each HTTP response sent to the client."
+          },
+          "tls": {
+            "type": "object",
+            "properties": {
+              "ca_file": {
+                "type": "string"
+              },
+              "cert_file": {
+                "type": "string"
+              },
+              "key_file": {
+                "type": "string"
+              },
+              "client_ca_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "client_ca_file_reload": {
+                "type": "bool",
+                "description": "Reload the ClientCAs file when it is modified (optional, default false)"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
+              }
+            },
+            "description": "TLS struct exposes TLS client configuration."
+          },
+          "write_timeout": {
+            "type": "duration",
+            "description": "The maximum duration before timing out writes of the response."
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "tcp",
+              "tcp4",
+              "tcp6",
+              "unix"
+            ],
+            "default": "tcp"
           }
         }
       }
@@ -462,6 +1227,231 @@
               },
               "collector_id": {
                 "type": "string"
+              },
+              "http_scrape_config": {
+                "type": "object",
+                "description": "Prometheus HTTP client settings for scraping the discovered targets."
+              },
+              "http_sd_config": {
+                "type": "object",
+                "description": "Prometheus HTTP service discovery settings for the target allocator."
+              },
+              "auth": {
+                "type": "object",
+                "properties": {
+                  "authenticator": {
+                    "type": "string",
+                    "description": "ID of the auth extension to use.",
+                    "examples": [
+                      "basicauth/client"
+                    ]
+                  }
+                },
+                "required": [
+                  "authenticator"
+                ],
+                "description": "Auth configuration for outgoing HTTP calls."
+              },
+              "compression": {
+                "type": "string",
+                "description": "The compression key for supported compression types within collector."
+              },
+              "compression_params": {
+                "type": "object",
+                "description": "Advanced configuration options for the Compression"
+              },
+              "cookies": {
+                "type": "object",
+                "description": "Configures the cookie management of the HTTP client."
+              },
+              "dialer_middleware": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Specifies the name of the extension to use."
+                  }
+                },
+                "description": "Dialer middleware is a handler customizing how the client will dial connections over TCP."
+              },
+              "force_attempt_http2": {
+                "type": "bool",
+                "description": "Force the HTTP transport to attempt HTTP/2."
+              },
+              "headers": {
+                "type": "map",
+                "values": {
+                  "type": "string"
+                },
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "added": "0.139.0",
+                    "description": "The same pairs as a list of name/value entries.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "description": "Additional headers attached to each HTTP request sent by the client."
+              },
+              "http2_ping_timeout": {
+                "type": "duration",
+                "description": "Close the connection when an HTTP/2 ping gets no response within this time."
+              },
+              "http2_read_idle_timeout": {
+                "type": "duration",
+                "description": "Send an HTTP/2 ping after the connection has been idle this long."
+              },
+              "keepalive": {
+                "type": "object",
+                "added": "0.160.0",
+                "properties": {
+                  "enabled": {
+                    "type": "bool",
+                    "default": true,
+                    "description": "Set to false to disable HTTP keep-alives."
+                  },
+                  "idle_conn_timeout": {
+                    "type": "duration",
+                    "default": "90s"
+                  },
+                  "max_idle_conns": {
+                    "type": "int",
+                    "default": 100
+                  },
+                  "max_idle_conns_per_host": {
+                    "type": "int"
+                  }
+                },
+                "description": "Keepalive settings for the HTTP client."
+              },
+              "max_conns_per_host": {
+                "type": "int",
+                "description": "Limits the total number of connections per host, including connections in the dialing, active, and idle states."
+              },
+              "middlewares": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Specifies the name of the extension to use."
+                    }
+                  },
+                  "description": "Middleware defines the extension ID for a middleware component."
+                },
+                "description": "Used to add custom functionality to the HTTP client."
+              },
+              "proxy_url": {
+                "type": "string",
+                "description": "Proxy URL for outgoing requests."
+              },
+              "read_buffer_size": {
+                "type": "int",
+                "description": "Read buffer size in bytes."
+              },
+              "timeout": {
+                "type": "duration",
+                "description": "Timeout parameter configures `http.Client.Timeout`."
+              },
+              "tls": {
+                "type": "object",
+                "properties": {
+                  "insecure": {
+                    "type": "bool",
+                    "default": false
+                  },
+                  "ca_file": {
+                    "type": "string"
+                  },
+                  "cert_file": {
+                    "type": "string"
+                  },
+                  "key_file": {
+                    "type": "string"
+                  },
+                  "ca_pem": {
+                    "type": "string"
+                  },
+                  "cert_pem": {
+                    "type": "string"
+                  },
+                  "key_pem": {
+                    "type": "string"
+                  },
+                  "include_system_ca_certs_pool": {
+                    "type": "bool"
+                  },
+                  "min_version": {
+                    "type": "string",
+                    "examples": [
+                      "1.2"
+                    ]
+                  },
+                  "max_version": {
+                    "type": "string"
+                  },
+                  "cipher_suites": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "curve_preferences": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "reload_interval": {
+                    "type": "duration"
+                  },
+                  "insecure_skip_verify": {
+                    "type": "bool",
+                    "default": false
+                  },
+                  "server_name_override": {
+                    "type": "string"
+                  },
+                  "tpm": {
+                    "type": "object",
+                    "properties": {
+                      "auth": {
+                        "type": "string",
+                        "secret": true,
+                        "description": "The authorization value of the TLS key stored in the TPM."
+                      },
+                      "enabled": {
+                        "type": "bool"
+                      },
+                      "owner_auth": {
+                        "type": "string",
+                        "secret": true,
+                        "description": "The owner authorization value of the TPM."
+                      },
+                      "path": {
+                        "type": "string",
+                        "description": "The path to the TPM device or Unix domain socket."
+                      }
+                    },
+                    "description": "Trusted platform module configuration"
+                  }
+                },
+                "description": "TLS struct exposes TLS client configuration."
+              },
+              "write_buffer_size": {
+                "type": "int",
+                "description": "Write buffer size in bytes."
               }
             }
           },
@@ -579,6 +1569,209 @@
               "additionalProperties": true
             },
             "description": "Stanza parsing operators applied in order."
+          },
+          "attributes": {
+            "type": "map",
+            "values": {
+              "type": "string",
+              "description": "A string that represents an expression"
+            }
+          },
+          "resource": {
+            "type": "map",
+            "values": {
+              "type": "string",
+              "description": "A string that represents an expression"
+            }
+          },
+          "acquire_fs_lock": {
+            "type": "bool"
+          },
+          "compression": {
+            "type": "string"
+          },
+          "delete_after_read": {
+            "type": "bool"
+          },
+          "encoding": {
+            "type": "string"
+          },
+          "file_cache_advise": {
+            "type": "bool"
+          },
+          "fingerprint_size": {
+            "type": "string",
+            "description": "A size in bytes, as a number or with a unit like 1MiB."
+          },
+          "force_flush_period": {
+            "type": "duration"
+          },
+          "header": {
+            "type": "object",
+            "properties": {
+              "metadata_operators": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "pattern": {
+                "type": "string"
+              }
+            }
+          },
+          "include_file_record_number": {
+            "type": "bool"
+          },
+          "include_file_record_offset": {
+            "type": "bool"
+          },
+          "initial_buffer_size": {
+            "type": "string",
+            "description": "A size in bytes, as a number or with a unit like 1MiB."
+          },
+          "max_batches": {
+            "type": "int"
+          },
+          "max_concurrent_files": {
+            "type": "int"
+          },
+          "max_log_size": {
+            "type": "string",
+            "description": "A size in bytes, as a number or with a unit like 1MiB."
+          },
+          "max_log_size_behavior": {
+            "type": "string"
+          },
+          "multiline": {
+            "type": "object",
+            "properties": {
+              "line_end_pattern": {
+                "type": "string"
+              },
+              "line_start_pattern": {
+                "type": "string"
+              },
+              "omit_pattern": {
+                "type": "bool"
+              }
+            },
+            "description": "Split log entries on a line_start_pattern or line_end_pattern instead of newlines."
+          },
+          "on_truncate": {
+            "type": "string"
+          },
+          "poll_interval": {
+            "type": "duration"
+          },
+          "polls_to_archive": {
+            "type": "int"
+          },
+          "skip_unmodified_files": {
+            "type": "bool"
+          },
+          "exclude_older_than": {
+            "type": "duration",
+            "description": "Allows excluding files whose modification time is older than the specified age."
+          },
+          "ordering_criteria": {
+            "type": "object",
+            "properties": {
+              "group_by": {
+                "type": "string"
+              },
+              "regex": {
+                "type": "string"
+              },
+              "sort_by": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ascending": {
+                      "type": "bool"
+                    },
+                    "layout": {
+                      "type": "string",
+                      "description": "Timestamp only"
+                    },
+                    "location": {
+                      "type": "string"
+                    },
+                    "regex_key": {
+                      "type": "string"
+                    },
+                    "sort_type": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "top_n": {
+                "type": "int",
+                "description": "TopN uses a pointer so the matcher can distinguish between \"unset\" and \"explicitly zero\"."
+              }
+            }
+          },
+          "include_file_name_resolved": {
+            "type": "bool"
+          },
+          "include_file_owner_group_name": {
+            "type": "bool"
+          },
+          "include_file_owner_name": {
+            "type": "bool"
+          },
+          "include_file_path_resolved": {
+            "type": "bool"
+          },
+          "include_file_permissions": {
+            "type": "bool"
+          },
+          "preserve_leading_whitespaces": {
+            "type": "bool"
+          },
+          "preserve_trailing_whitespaces": {
+            "type": "bool"
+          },
+          "retry_on_failure": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "description": "Indicates whether to not retry sending logs in case of receiving a retryable error from a downstream consumer."
+              },
+              "initial_interval": {
+                "type": "duration",
+                "description": "InitialInterval the time to wait after the first failure before retrying."
+              },
+              "max_elapsed_time": {
+                "type": "duration",
+                "description": "The maximum amount of time (including retries) spent trying to send a logs batch to a downstream consumer."
+              },
+              "max_interval": {
+                "type": "duration",
+                "description": "The upper bound on backoff interval."
+              }
+            }
+          },
+          "storage": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "ID of the input operator; set by the receiver."
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of the input operator (file_input); set by the receiver."
+          },
+          "output": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Operators the input sends entries to; set by the receiver."
           }
         },
         "required": [
@@ -621,6 +1814,10 @@
           "timeout": {
             "type": "duration",
             "description": "Per-scrape timeout (scraper helper)."
+          },
+          "resource_attributes": {
+            "type": "object",
+            "description": "Enable or disable individual resource attributes (metrics builder config)."
           }
         },
         "required": [
@@ -737,6 +1934,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -765,6 +1985,20 @@
               },
               "encoding": {
                 "type": "string"
+              },
+              "exclude_topics": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Optional exclude topics option, used only in regex mode."
+              },
+              "topics": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Holds the name of the Kafka topics from which messages of the signal type should be consumed."
               }
             }
           },
@@ -777,6 +2011,20 @@
               },
               "encoding": {
                 "type": "string"
+              },
+              "exclude_topics": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Optional exclude topics option, used only in regex mode."
+              },
+              "topics": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Holds the name of the Kafka topics from which messages of the signal type should be consumed."
               }
             }
           },
@@ -789,6 +2037,20 @@
               },
               "encoding": {
                 "type": "string"
+              },
+              "exclude_topics": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Optional exclude topics option, used only in regex mode."
+              },
+              "topics": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Holds the name of the Kafka topics from which messages of the signal type should be consumed."
               }
             }
           },
@@ -849,6 +2111,97 @@
           },
           "group_rebalance_strategy": {
             "type": "string"
+          },
+          "partition_processing": {
+            "type": "object",
+            "properties": {
+              "independent": {
+                "type": "bool",
+                "description": "Enables independent partition workers."
+              },
+              "max_in_flight": {
+                "type": "object",
+                "properties": {
+                  "bytes": {
+                    "type": "int",
+                    "description": "Caps the bytes of the records in flight, from the start of their call until the mark passes them."
+                  },
+                  "records": {
+                    "type": "int",
+                    "description": "How many calls may run at once."
+                  },
+                  "window": {
+                    "type": "string",
+                    "description": "Per_fetch (default) or cross_fetch."
+                  }
+                },
+                "description": "Limits concurrent unmarshal-plus-Consume calls for each independent partition worker."
+              },
+              "max_prefetch": {
+                "type": "object",
+                "properties": {
+                  "batches": {
+                    "type": "int",
+                    "description": "How many fetched batches may wait for each partition worker."
+                  },
+                  "bytes": {
+                    "type": "int",
+                    "description": "Caps the bytes of the waiting batches, counted the way max_in_flight.bytes counts records."
+                  }
+                },
+                "description": "Limits the fetched batches waiting for each independent partition worker."
+              }
+            },
+            "description": "Controls optional independent processing of assigned topic partitions."
+          },
+          "conn_idle_timeout": {
+            "type": "duration",
+            "added": "0.146.0",
+            "description": "Specifies the time after which idle connections are not reused and may be closed."
+          },
+          "dial_timeout": {
+            "type": "duration",
+            "added": "0.164.0",
+            "description": "Specifies the time allowed to establish a connection to a broker (default 10s)."
+          },
+          "rack_id": {
+            "type": "string",
+            "added": "0.135.0",
+            "description": "Provides the rack identifier for this client to enable rack-aware replica selection when supported by the brokers."
+          },
+          "use_leader_epoch": {
+            "type": "bool",
+            "description": "When enabled, the consumer uses the leader epoch returned by brokers (KIP-320) to detect log truncation."
+          },
+          "autocommit": {
+            "type": "object",
+            "properties": {
+              "enable": {
+                "type": "bool",
+                "description": "Whether or not to auto-commit updated offsets back to the broker."
+              },
+              "interval": {
+                "type": "duration",
+                "description": "How frequently to commit updated offsets."
+              }
+            },
+            "description": "Controls the auto-commit functionality of the consumer."
+          },
+          "group_rebalance_strategies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Defines the strategy to use for partition assignment."
+            },
+            "description": "Specifies the ordered strategies to advertise for partition assignment."
+          },
+          "max_decompress_batch_bytes": {
+            "type": "int",
+            "description": "Defines the maximum number of bytes to allow for decompressing a single Kafka record batch."
+          },
+          "max_partition_fetch_size": {
+            "type": "int",
+            "description": "Defines the maximum number of bytes to fetch per partition (default \"1048576\")"
           }
         }
       }
@@ -873,6 +2226,137 @@
                 "examples": [
                   "0.0.0.0:54526"
                 ]
+              },
+              "add_attributes": {
+                "type": "bool"
+              },
+              "auth": {
+                "type": "object",
+                "properties": {
+                  "authenticator": {
+                    "type": "string",
+                    "description": "Specifies the name of the extension to use in order to authenticate the incoming data point."
+                  }
+                },
+                "description": "Configures an optional server authenticator for connection-based stanza inputs, such as the tcp input."
+              },
+              "connection_idle_timeout": {
+                "type": "duration"
+              },
+              "encoding": {
+                "type": "string"
+              },
+              "max_connections": {
+                "type": "int"
+              },
+              "max_log_size": {
+                "type": "string",
+                "description": "A size in bytes, as a number or with a unit like 1MiB."
+              },
+              "multiline": {
+                "type": "object",
+                "properties": {
+                  "line_end_pattern": {
+                    "type": "string"
+                  },
+                  "line_start_pattern": {
+                    "type": "string"
+                  },
+                  "omit_pattern": {
+                    "type": "bool"
+                  }
+                },
+                "description": "Split log entries on a line_start_pattern or line_end_pattern instead of newlines."
+              },
+              "one_log_per_packet": {
+                "type": "bool"
+              },
+              "tls": {
+                "type": "object",
+                "properties": {
+                  "ca_file": {
+                    "type": "string"
+                  },
+                  "cert_file": {
+                    "type": "string"
+                  },
+                  "key_file": {
+                    "type": "string"
+                  },
+                  "client_ca_file": {
+                    "type": "string"
+                  },
+                  "ca_pem": {
+                    "type": "string"
+                  },
+                  "cert_pem": {
+                    "type": "string"
+                  },
+                  "key_pem": {
+                    "type": "string"
+                  },
+                  "include_system_ca_certs_pool": {
+                    "type": "bool"
+                  },
+                  "min_version": {
+                    "type": "string",
+                    "examples": [
+                      "1.2"
+                    ]
+                  },
+                  "max_version": {
+                    "type": "string"
+                  },
+                  "cipher_suites": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "curve_preferences": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "reload_interval": {
+                    "type": "duration"
+                  },
+                  "client_ca_file_reload": {
+                    "type": "bool",
+                    "description": "Reload the ClientCAs file when it is modified (optional, default false)"
+                  },
+                  "tpm": {
+                    "type": "object",
+                    "properties": {
+                      "auth": {
+                        "type": "string",
+                        "secret": true,
+                        "description": "The authorization value of the TLS key stored in the TPM."
+                      },
+                      "enabled": {
+                        "type": "bool"
+                      },
+                      "owner_auth": {
+                        "type": "string",
+                        "secret": true,
+                        "description": "The owner authorization value of the TPM."
+                      },
+                      "path": {
+                        "type": "string",
+                        "description": "The path to the TPM device or Unix domain socket."
+                      }
+                    },
+                    "description": "Trusted platform module configuration"
+                  }
+                },
+                "description": "Contains TLS configurations that are specific to server connections in addition to the common configurations."
+              },
+              "preserve_leading_whitespaces": {
+                "type": "bool"
+              },
+              "preserve_trailing_whitespaces": {
+                "type": "bool"
               }
             }
           },
@@ -884,6 +2368,53 @@
                 "examples": [
                   "0.0.0.0:54526"
                 ]
+              },
+              "add_attributes": {
+                "type": "bool"
+              },
+              "async": {
+                "type": "object",
+                "properties": {
+                  "max_queue_length": {
+                    "type": "int"
+                  },
+                  "processors": {
+                    "type": "int"
+                  },
+                  "readers": {
+                    "type": "int"
+                  }
+                }
+              },
+              "encoding": {
+                "type": "string"
+              },
+              "multiline": {
+                "type": "object",
+                "properties": {
+                  "line_end_pattern": {
+                    "type": "string"
+                  },
+                  "line_start_pattern": {
+                    "type": "string"
+                  },
+                  "omit_pattern": {
+                    "type": "bool"
+                  }
+                },
+                "description": "Split log entries on a line_start_pattern or line_end_pattern instead of newlines."
+              },
+              "one_log_per_packet": {
+                "type": "bool"
+              },
+              "resolve_names": {
+                "type": "bool"
+              },
+              "preserve_leading_whitespaces": {
+                "type": "bool"
+              },
+              "preserve_trailing_whitespaces": {
+                "type": "bool"
               }
             }
           },
@@ -903,6 +2434,83 @@
           "enable_octet_counting": {
             "type": "bool",
             "description": "RFC 6587 octet counting (TCP, RFC 5424 only)."
+          },
+          "on_error": {
+            "type": "string"
+          },
+          "attributes": {
+            "type": "map",
+            "values": {
+              "type": "string",
+              "description": "A string that represents an expression"
+            }
+          },
+          "resource": {
+            "type": "map",
+            "values": {
+              "type": "string",
+              "description": "A string that represents an expression"
+            }
+          },
+          "allow_rfc3339_timestamp": {
+            "type": "bool"
+          },
+          "allow_second_fractions": {
+            "type": "bool"
+          },
+          "allow_skip_pri_header": {
+            "type": "bool"
+          },
+          "max_octets": {
+            "type": "int"
+          },
+          "non_transparent_framing_trailer": {
+            "type": "string"
+          },
+          "operators": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "retry_on_failure": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "description": "Indicates whether to not retry sending logs in case of receiving a retryable error from a downstream consumer."
+              },
+              "initial_interval": {
+                "type": "duration",
+                "description": "InitialInterval the time to wait after the first failure before retrying."
+              },
+              "max_elapsed_time": {
+                "type": "duration",
+                "description": "The maximum amount of time (including retries) spent trying to send a logs batch to a downstream consumer."
+              },
+              "max_interval": {
+                "type": "duration",
+                "description": "The upper bound on backoff interval."
+              }
+            }
+          },
+          "storage": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "ID of the input operator; set by the receiver."
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of the input operator (syslog_input); set by the receiver."
+          },
+          "output": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Operators the input sends entries to; set by the receiver."
           }
         }
       }
@@ -931,6 +2539,190 @@
               "type": "object",
               "additionalProperties": true
             }
+          },
+          "attributes": {
+            "type": "map",
+            "values": {
+              "type": "string",
+              "description": "A string that represents an expression"
+            }
+          },
+          "resource": {
+            "type": "map",
+            "values": {
+              "type": "string",
+              "description": "A string that represents an expression"
+            }
+          },
+          "add_attributes": {
+            "type": "bool"
+          },
+          "auth": {
+            "type": "object",
+            "properties": {
+              "authenticator": {
+                "type": "string",
+                "description": "Specifies the name of the extension to use in order to authenticate the incoming data point."
+              }
+            },
+            "description": "Configures an optional server authenticator for connection-based stanza inputs, such as the tcp input."
+          },
+          "connection_idle_timeout": {
+            "type": "duration"
+          },
+          "encoding": {
+            "type": "string"
+          },
+          "max_connections": {
+            "type": "int"
+          },
+          "max_log_size": {
+            "type": "string",
+            "description": "A size in bytes, as a number or with a unit like 1MiB."
+          },
+          "multiline": {
+            "type": "object",
+            "properties": {
+              "line_end_pattern": {
+                "type": "string"
+              },
+              "line_start_pattern": {
+                "type": "string"
+              },
+              "omit_pattern": {
+                "type": "bool"
+              }
+            },
+            "description": "Split log entries on a line_start_pattern or line_end_pattern instead of newlines."
+          },
+          "one_log_per_packet": {
+            "type": "bool"
+          },
+          "tls": {
+            "type": "object",
+            "properties": {
+              "ca_file": {
+                "type": "string"
+              },
+              "cert_file": {
+                "type": "string"
+              },
+              "key_file": {
+                "type": "string"
+              },
+              "client_ca_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "client_ca_file_reload": {
+                "type": "bool",
+                "description": "Reload the ClientCAs file when it is modified (optional, default false)"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
+              }
+            },
+            "description": "Contains TLS configurations that are specific to server connections in addition to the common configurations."
+          },
+          "preserve_leading_whitespaces": {
+            "type": "bool"
+          },
+          "preserve_trailing_whitespaces": {
+            "type": "bool"
+          },
+          "retry_on_failure": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "description": "Indicates whether to not retry sending logs in case of receiving a retryable error from a downstream consumer."
+              },
+              "initial_interval": {
+                "type": "duration",
+                "description": "InitialInterval the time to wait after the first failure before retrying."
+              },
+              "max_elapsed_time": {
+                "type": "duration",
+                "description": "The maximum amount of time (including retries) spent trying to send a logs batch to a downstream consumer."
+              },
+              "max_interval": {
+                "type": "duration",
+                "description": "The upper bound on backoff interval."
+              }
+            }
+          },
+          "storage": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "ID of the input operator; set by the receiver."
+          },
+          "type": {
+            "type": "string",
+            "description": "Type of the input operator (tcp_input); set by the receiver."
+          },
+          "output": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Operators the input sends entries to; set by the receiver."
           }
         },
         "required": [
@@ -993,6 +2785,116 @@
           "metrics": {
             "type": "object",
             "description": "Enable or disable individual metrics (metrics builder config)."
+          },
+          "container_labels_to_resource_attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "regexp": {
+                  "type": "string",
+                  "description": "Options for the regexp match type, e.g. cacheenabled and cachemaxnumentries."
+                },
+                "strict": {
+                  "type": "string"
+                }
+              },
+              "description": "Container labels to record as resource attributes."
+            },
+            "description": "Container labels to record as resource attributes."
+          },
+          "stream_stats": {
+            "type": "bool",
+            "description": "Enables a persistent streaming connection per container to collect stats."
+          },
+          "tls": {
+            "type": "object",
+            "properties": {
+              "insecure": {
+                "type": "bool",
+                "default": false
+              },
+              "ca_file": {
+                "type": "string"
+              },
+              "cert_file": {
+                "type": "string"
+              },
+              "key_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
+                "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
+              }
+            },
+            "description": "Holds optional TLS client configuration for connecting to the Docker daemon over HTTPS."
+          },
+          "resource_attributes": {
+            "type": "object",
+            "description": "Enable or disable individual resource attributes (metrics builder config)."
           }
         }
       }
@@ -1062,6 +2964,117 @@
           },
           "collect_all_network_interfaces": {
             "type": "object"
+          },
+          "context": {
+            "type": "string",
+            "description": "When using auth_type `kubeConfig`, override the current context."
+          },
+          "kube_api_burst": {
+            "type": "int",
+            "added": "0.150.0",
+            "description": "The maximum burst of requests to the Kubernetes API."
+          },
+          "kube_api_qps": {
+            "type": "number",
+            "added": "0.150.0",
+            "description": "The maximum number of queries per second to the Kubernetes API."
+          },
+          "ca_file": {
+            "type": "string",
+            "description": "Path to the CA cert."
+          },
+          "ca_pem": {
+            "type": "string",
+            "description": "In memory PEM encoded cert."
+          },
+          "cert_file": {
+            "type": "string",
+            "description": "Path to the TLS cert to use for TLS required connections."
+          },
+          "cert_pem": {
+            "type": "string",
+            "description": "In memory PEM encoded TLS cert to use for TLS required connections."
+          },
+          "cipher_suites": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "A list of TLS cipher suites that the TLS transport can use."
+          },
+          "curve_preferences": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Elliptic curves for the ECDHE handshake, in order of preference."
+            },
+            "description": "Elliptic curves for the ECDHE handshake, in order of preference."
+          },
+          "include_system_ca_certs_pool": {
+            "type": "bool",
+            "description": "If true, load system CA certificates pool in addition to the certificates configured in this struct."
+          },
+          "key_file": {
+            "type": "string",
+            "description": "Path to the TLS key to use for TLS required connections."
+          },
+          "key_pem": {
+            "type": "string",
+            "secret": true,
+            "description": "In memory PEM encoded TLS key to use for TLS required connections."
+          },
+          "max_version": {
+            "type": "string",
+            "description": "Sets the maximum TLS version that is acceptable."
+          },
+          "min_version": {
+            "type": "string",
+            "description": "Sets the minimum TLS version that is acceptable."
+          },
+          "reload_interval": {
+            "type": "duration",
+            "description": "How often to reload the certificates; never when unset."
+          },
+          "tpm": {
+            "type": "object",
+            "properties": {
+              "auth": {
+                "type": "string",
+                "secret": true,
+                "description": "The authorization value of the TLS key stored in the TPM."
+              },
+              "enabled": {
+                "type": "bool"
+              },
+              "owner_auth": {
+                "type": "string",
+                "secret": true,
+                "description": "The owner authorization value of the TPM."
+              },
+              "path": {
+                "type": "string",
+                "description": "The path to the TPM device or Unix domain socket."
+              }
+            },
+            "description": "Trusted platform module configuration"
+          },
+          "dialer": {
+            "type": "object",
+            "properties": {
+              "timeout": {
+                "type": "duration",
+                "description": "The maximum amount of time a dial will wait for a connect to complete."
+              }
+            },
+            "description": "Contains options for connecting to an address."
+          },
+          "metrics": {
+            "type": "object",
+            "description": "Enable or disable individual metrics (metrics builder config)."
+          },
+          "resource_attributes": {
+            "type": "object",
+            "description": "Enable or disable individual resource attributes (metrics builder config)."
           }
         }
       }
@@ -1144,6 +3157,32 @@
           },
           "k8s_leader_elector": {
             "type": "object"
+          },
+          "context": {
+            "type": "string",
+            "description": "When using auth_type `kubeConfig`, override the current context."
+          },
+          "kube_api_burst": {
+            "type": "int",
+            "added": "0.150.0",
+            "description": "The maximum burst of requests to the Kubernetes API."
+          },
+          "kube_api_qps": {
+            "type": "number",
+            "added": "0.150.0",
+            "description": "The maximum number of queries per second to the Kubernetes API."
+          },
+          "collect_all_init_container_metrics": {
+            "type": "bool",
+            "description": "Include all init containers (regular and sidecar)."
+          },
+          "collect_ephemeral_container_metrics": {
+            "type": "bool",
+            "description": "Include ephemeral (debug) containers."
+          },
+          "collect_sidecar_container_metrics": {
+            "type": "bool",
+            "description": "Include sidecar containers (init containers with restartPolicy: Always)."
           }
         }
       }
@@ -1180,6 +3219,268 @@
                     "HEAD"
                   ],
                   "default": "GET"
+                },
+                "auto_content_type": {
+                  "type": "bool"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "endpoints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "validations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "contains": {
+                        "type": "string",
+                        "description": "String matching"
+                      },
+                      "equals": {
+                        "type": "string"
+                      },
+                      "json_path": {
+                        "type": "string",
+                        "description": "JSON path validation"
+                      },
+                      "max_size": {
+                        "type": "int",
+                        "description": "Size validation"
+                      },
+                      "min_size": {
+                        "type": "int"
+                      },
+                      "not_contains": {
+                        "type": "string"
+                      },
+                      "regex": {
+                        "type": "string",
+                        "description": "Regex validation"
+                      }
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "object",
+                  "properties": {
+                    "authenticator": {
+                      "type": "string",
+                      "description": "ID of the auth extension to use.",
+                      "examples": [
+                        "basicauth/client"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "authenticator"
+                  ],
+                  "description": "Auth configuration for outgoing HTTP calls."
+                },
+                "compression": {
+                  "type": "string",
+                  "description": "The compression key for supported compression types within collector."
+                },
+                "compression_params": {
+                  "type": "object",
+                  "description": "Advanced configuration options for the Compression"
+                },
+                "cookies": {
+                  "type": "object",
+                  "description": "Configures the cookie management of the HTTP client."
+                },
+                "dialer_middleware": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Specifies the name of the extension to use."
+                    }
+                  },
+                  "description": "Dialer middleware is a handler customizing how the client will dial connections over TCP."
+                },
+                "force_attempt_http2": {
+                  "type": "bool",
+                  "description": "Force the HTTP transport to attempt HTTP/2."
+                },
+                "headers": {
+                  "type": "map",
+                  "values": {
+                    "type": "string"
+                  },
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "added": "0.139.0",
+                      "description": "The same pairs as a list of name/value entries.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "description": "Additional headers attached to each HTTP request sent by the client."
+                },
+                "http2_ping_timeout": {
+                  "type": "duration",
+                  "description": "Close the connection when an HTTP/2 ping gets no response within this time."
+                },
+                "http2_read_idle_timeout": {
+                  "type": "duration",
+                  "description": "Send an HTTP/2 ping after the connection has been idle this long."
+                },
+                "keepalive": {
+                  "type": "object",
+                  "added": "0.160.0",
+                  "properties": {
+                    "enabled": {
+                      "type": "bool",
+                      "default": true,
+                      "description": "Set to false to disable HTTP keep-alives."
+                    },
+                    "idle_conn_timeout": {
+                      "type": "duration",
+                      "default": "90s"
+                    },
+                    "max_idle_conns": {
+                      "type": "int",
+                      "default": 100
+                    },
+                    "max_idle_conns_per_host": {
+                      "type": "int"
+                    }
+                  },
+                  "description": "Keepalive settings for the HTTP client."
+                },
+                "max_conns_per_host": {
+                  "type": "int",
+                  "description": "Limits the total number of connections per host, including connections in the dialing, active, and idle states."
+                },
+                "middlewares": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Specifies the name of the extension to use."
+                      }
+                    },
+                    "description": "Middleware defines the extension ID for a middleware component."
+                  },
+                  "description": "Used to add custom functionality to the HTTP client."
+                },
+                "proxy_url": {
+                  "type": "string",
+                  "description": "Proxy URL for outgoing requests."
+                },
+                "read_buffer_size": {
+                  "type": "int",
+                  "description": "Read buffer size in bytes."
+                },
+                "timeout": {
+                  "type": "duration",
+                  "description": "Timeout parameter configures `http.Client.Timeout`."
+                },
+                "tls": {
+                  "type": "object",
+                  "properties": {
+                    "insecure": {
+                      "type": "bool",
+                      "default": false
+                    },
+                    "ca_file": {
+                      "type": "string"
+                    },
+                    "cert_file": {
+                      "type": "string"
+                    },
+                    "key_file": {
+                      "type": "string"
+                    },
+                    "ca_pem": {
+                      "type": "string"
+                    },
+                    "cert_pem": {
+                      "type": "string"
+                    },
+                    "key_pem": {
+                      "type": "string"
+                    },
+                    "include_system_ca_certs_pool": {
+                      "type": "bool"
+                    },
+                    "min_version": {
+                      "type": "string",
+                      "examples": [
+                        "1.2"
+                      ]
+                    },
+                    "max_version": {
+                      "type": "string"
+                    },
+                    "cipher_suites": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "curve_preferences": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "reload_interval": {
+                      "type": "duration"
+                    },
+                    "insecure_skip_verify": {
+                      "type": "bool",
+                      "default": false
+                    },
+                    "server_name_override": {
+                      "type": "string"
+                    },
+                    "tpm": {
+                      "type": "object",
+                      "properties": {
+                        "auth": {
+                          "type": "string",
+                          "secret": true,
+                          "description": "The authorization value of the TLS key stored in the TPM."
+                        },
+                        "enabled": {
+                          "type": "bool"
+                        },
+                        "owner_auth": {
+                          "type": "string",
+                          "secret": true,
+                          "description": "The owner authorization value of the TPM."
+                        },
+                        "path": {
+                          "type": "string",
+                          "description": "The path to the TPM device or Unix domain socket."
+                        }
+                      },
+                      "description": "Trusted platform module configuration"
+                    }
+                  },
+                  "description": "TLS struct exposes TLS client configuration."
+                },
+                "write_buffer_size": {
+                  "type": "int",
+                  "description": "Write buffer size in bytes."
                 }
               }
             }
@@ -1196,6 +3497,10 @@
           "timeout": {
             "type": "duration",
             "description": "Per-scrape timeout (scraper helper)."
+          },
+          "metrics": {
+            "type": "object",
+            "description": "Enable or disable individual metrics (metrics builder config)."
           }
         },
         "required": [
@@ -1297,8 +3602,53 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
+          },
+          "dialer": {
+            "type": "object",
+            "properties": {
+              "timeout": {
+                "type": "duration",
+                "description": "The maximum amount of time a dial will wait for a connect to complete."
+              }
+            },
+            "description": "Contains options for connecting to an address."
+          },
+          "transport": {
+            "type": "string",
+            "description": "Network transport, e.g. tcp, tcp4, tcp6 or unix."
+          },
+          "metrics": {
+            "type": "object",
+            "description": "Enable or disable individual metrics (metrics builder config)."
+          },
+          "resource_attributes": {
+            "type": "object",
+            "description": "Enable or disable individual resource attributes (metrics builder config)."
           }
         },
         "required": [
@@ -1414,6 +3764,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -1445,6 +3818,25 @@
           },
           "db_auth": {
             "type": "object"
+          },
+          "connect_database": {
+            "type": "string",
+            "added": "0.163.0",
+            "description": "The connection target for cluster-wide queries."
+          },
+          "dialer": {
+            "type": "object",
+            "properties": {
+              "timeout": {
+                "type": "duration",
+                "description": "The maximum amount of time a dial will wait for a connect to complete."
+              }
+            },
+            "description": "Contains options for connecting to an address."
+          },
+          "resource_attributes": {
+            "type": "object",
+            "description": "Enable or disable individual resource attributes (metrics builder config)."
           }
         },
         "required": [
@@ -1900,6 +4292,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -2087,6 +4502,34 @@
                 "type": "number"
               }
             }
+          },
+          "compression_params": {
+            "type": "object",
+            "description": "Advanced configuration options for the Compression"
+          },
+          "dialer_middleware": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Specifies the name of the extension to use."
+              }
+            },
+            "description": "Dialer middleware is a handler customizing how the client will dial connections over TCP."
+          },
+          "middlewares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Specifies the name of the extension to use."
+                }
+              },
+              "description": "Middleware defines the extension ID for a middleware component."
+            },
+            "description": "Used to add custom functionality to the HTTP client."
           }
         },
         "required": [
@@ -2184,6 +4627,10 @@
                     "items": {
                       "type": "object"
                     }
+                  },
+                  "regexp": {
+                    "type": "object",
+                    "description": "Specifies options for the MetricRegexp match type"
                   }
                 }
               },
@@ -2215,6 +4662,10 @@
                     "items": {
                       "type": "object"
                     }
+                  },
+                  "regexp": {
+                    "type": "object",
+                    "description": "Specifies options for the MetricRegexp match type"
                   }
                 }
               },
@@ -2393,6 +4844,10 @@
                     "items": {
                       "type": "object"
                     }
+                  },
+                  "regexp": {
+                    "type": "object",
+                    "description": "Config represents the options for a NewFilterSet."
                   }
                 }
               },
@@ -2442,6 +4897,10 @@
                     "items": {
                       "type": "object"
                     }
+                  },
+                  "regexp": {
+                    "type": "object",
+                    "description": "Config represents the options for a NewFilterSet."
                   }
                 }
               }
@@ -2619,6 +5078,11 @@
           },
           "maximum_trace_size_bytes": {
             "type": "int"
+          },
+          "num_shards": {
+            "type": "int",
+            "added": "0.159.0",
+            "description": "Controls the number of parallel goroutine loops processing traces."
           }
         },
         "required": [
@@ -2739,6 +5203,45 @@
           },
           "pod_delete_grace_period": {
             "type": "duration"
+          },
+          "kubelet": {
+            "type": "object",
+            "added": "0.164.0",
+            "properties": {
+              "allow_insecure_http": {
+                "type": "bool"
+              },
+              "enabled": {
+                "type": "bool"
+              },
+              "endpoint": {
+                "type": "string"
+              },
+              "insecure_skip_verify": {
+                "type": "bool"
+              },
+              "poll_interval": {
+                "type": "duration"
+              },
+              "request_timeout": {
+                "type": "duration"
+              }
+            },
+            "description": "Configures experimental direct kubelet /pods polling as the pod metadata source."
+          },
+          "context": {
+            "type": "string",
+            "description": "When using auth_type `kubeConfig`, override the current context."
+          },
+          "kube_api_burst": {
+            "type": "int",
+            "added": "0.150.0",
+            "description": "The maximum burst of requests to the Kubernetes API."
+          },
+          "kube_api_qps": {
+            "type": "number",
+            "added": "0.150.0",
+            "description": "The maximum number of queries per second to the Kubernetes API."
           }
         }
       }
@@ -2839,6 +5342,184 @@
           "status": {
             "type": "object",
             "additionalProperties": true
+          },
+          "exclude": {
+            "type": "object",
+            "properties": {
+              "match_type": {
+                "type": "string",
+                "enum": [
+                  "strict",
+                  "regexp"
+                ]
+              },
+              "services": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "span_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "span_kinds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "attributes": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Attribute key/value matchers."
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "libraries": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "regexp": {
+                "type": "object",
+                "description": "Config represents the options for a NewFilterSet."
+              },
+              "log_bodies": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "A list of strings that the LogRecord's body field must match against."
+              },
+              "log_severity_number": {
+                "type": "object",
+                "properties": {
+                  "match_undefined": {
+                    "type": "bool",
+                    "description": "Controls whether logs with \"undefined\" severity matches."
+                  },
+                  "min": {
+                    "type": "int",
+                    "description": "The lowest severity that may be matched."
+                  }
+                },
+                "description": "Defines how to match against a log record's SeverityNumber, if defined."
+              },
+              "log_severity_texts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "A list of strings that the LogRecord's severity text field must match against."
+              },
+              "metric_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "A list of strings to match metric name against."
+              }
+            },
+            "description": "Specifies when this processor will not be applied to the input data which match the specified properties."
+          },
+          "include": {
+            "type": "object",
+            "properties": {
+              "match_type": {
+                "type": "string",
+                "enum": [
+                  "strict",
+                  "regexp"
+                ]
+              },
+              "services": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "span_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "span_kinds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "attributes": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Attribute key/value matchers."
+              },
+              "resources": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "libraries": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "regexp": {
+                "type": "object",
+                "description": "Config represents the options for a NewFilterSet."
+              },
+              "log_bodies": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "A list of strings that the LogRecord's body field must match against."
+              },
+              "log_severity_number": {
+                "type": "object",
+                "properties": {
+                  "match_undefined": {
+                    "type": "bool",
+                    "description": "Controls whether logs with \"undefined\" severity matches."
+                  },
+                  "min": {
+                    "type": "int",
+                    "description": "The lowest severity that may be matched."
+                  }
+                },
+                "description": "Defines how to match against a log record's SeverityNumber, if defined."
+              },
+              "log_severity_texts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "A list of strings that the LogRecord's severity text field must match against."
+              },
+              "metric_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "A list of strings to match metric name against."
+              }
+            },
+            "description": "Specifies the set of input data properties that must be present in order for this processor to apply to it."
           }
         }
       }
@@ -2932,6 +5613,11 @@
           },
           "url_sanitizer": {
             "type": "object"
+          },
+          "masking_string": {
+            "type": "string",
+            "added": "0.165.0",
+            "description": "The string that replaces the values being masked."
           }
         }
       }
@@ -3014,6 +5700,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -3207,6 +5916,44 @@
           },
           "write_buffer_size": {
             "type": "int"
+          },
+          "pick_first": {
+            "type": "object",
+            "properties": {
+              "shuffle_address_list": {
+                "type": "bool",
+                "description": "Shuffle the resolved addresses before connecting, to spread clients across backends."
+              }
+            },
+            "description": "Configures the pick_first balancer."
+          },
+          "dialer_middleware": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Specifies the name of the extension to use."
+              }
+            },
+            "description": "Dialer middleware is a handler customizing how the client will dial connections over TCP."
+          },
+          "middlewares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Specifies the name of the extension to use."
+                }
+              },
+              "description": "Middleware defines the extension ID for a middleware component."
+            },
+            "description": "Middlewares for the gRPC client."
+          },
+          "user_agent": {
+            "type": "string",
+            "description": "Overrides the default user-agent header sent on gRPC requests."
           }
         },
         "required": [
@@ -3333,6 +6080,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -3555,6 +6325,34 @@
                 "type": "int"
               }
             }
+          },
+          "compression_params": {
+            "type": "object",
+            "description": "Advanced configuration options for the Compression"
+          },
+          "dialer_middleware": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Specifies the name of the extension to use."
+              }
+            },
+            "description": "Dialer middleware is a handler customizing how the client will dial connections over TCP."
+          },
+          "middlewares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Specifies the name of the extension to use."
+                }
+              },
+              "description": "Middleware defines the extension ID for a middleware component."
+            },
+            "description": "Used to add custom functionality to the HTTP client."
           }
         },
         "required": [
@@ -3894,6 +6692,24 @@
               "enabled": {
                 "type": "bool",
                 "default": false
+              },
+              "exclude_service_attributes": {
+                "type": "bool",
+                "description": "Indicates whether to exclude `service.name`, `service.instance.id` and `service.namespace` resource attributes from being converted to metric attributes."
+              },
+              "excluded": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Represents a list of patterns (supporting wildcards '*' and '?') of resource attribute keys to exclude, overriding anything that matched Included."
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Represents a list of patterns (supporting wildcards '*' and '?') of resource attribute keys to include."
               }
             }
           },
@@ -3926,6 +6742,81 @@
               },
               "key_file": {
                 "type": "string"
+              },
+              "client_ca_file": {
+                "type": "string",
+                "description": "Path to the TLS cert to use by the server to verify a client certificate."
+              },
+              "client_ca_file_reload": {
+                "type": "bool",
+                "description": "Reload the ClientCAs file when it is modified (optional, default false)"
+              },
+              "ca_pem": {
+                "type": "string",
+                "description": "In memory PEM encoded cert."
+              },
+              "cert_pem": {
+                "type": "string",
+                "description": "In memory PEM encoded TLS cert to use for TLS required connections."
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "A list of TLS cipher suites that the TLS transport can use."
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Elliptic curves for the ECDHE handshake, in order of preference."
+                },
+                "description": "Elliptic curves for the ECDHE handshake, in order of preference."
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool",
+                "description": "If true, load system CA certificates pool in addition to the certificates configured in this struct."
+              },
+              "key_pem": {
+                "type": "string",
+                "secret": true,
+                "description": "In memory PEM encoded TLS key to use for TLS required connections."
+              },
+              "max_version": {
+                "type": "string",
+                "description": "Sets the maximum TLS version that is acceptable."
+              },
+              "min_version": {
+                "type": "string",
+                "description": "Sets the minimum TLS version that is acceptable."
+              },
+              "reload_interval": {
+                "type": "duration",
+                "description": "How often to reload the certificates; never when unset."
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -3946,6 +6837,13 @@
             "properties": {
               "authenticator": {
                 "type": "string"
+              },
+              "request_params": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "A list of parameters that should be extracted from the request and added to the context."
               }
             }
           },
@@ -4013,6 +6911,64 @@
             "items": {
               "type": "string"
             }
+          },
+          "resource_constant_labels": {
+            "type": "object",
+            "added": "0.160.0",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": false,
+                "description": "Copy resource attributes onto every metric as labels."
+              },
+              "exclude_service_attributes": {
+                "type": "bool",
+                "description": "Indicates whether to exclude `service.name`, `service.instance.id` and `service.namespace` resource attributes from being converted to metric attributes."
+              },
+              "excluded": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Represents a list of patterns (supporting wildcards '*' and '?') of resource attribute keys to exclude, overriding anything that matched Included."
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Represents a list of patterns (supporting wildcards '*' and '?') of resource attribute keys to include."
+              }
+            },
+            "description": "Controls which resource attributes are added as constant labels on Prometheus metrics."
+          },
+          "include_metadata": {
+            "type": "bool",
+            "description": "Propagate the client metadata of incoming requests to downstream consumers."
+          },
+          "listener_middleware": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Specifies the name of the extension to use."
+              }
+            },
+            "description": "Listener middleware is a handler customizing how the server will listen for connections over TCP."
+          },
+          "middlewares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Specifies the name of the extension to use."
+                }
+              },
+              "description": "Middleware defines the extension ID for a middleware component."
+            },
+            "description": "Used to add custom functionality to the HTTP server."
           }
         },
         "required": [
@@ -4125,6 +7081,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -4216,6 +7195,9 @@
               "truncate_frequency": {
                 "type": "duration",
                 "default": "1m"
+              },
+              "lag_record_frequency": {
+                "type": "duration"
               }
             }
           },
@@ -4226,6 +7208,24 @@
                 "type": "bool",
                 "default": false,
                 "description": "Copy resource attributes onto every metric as labels."
+              },
+              "exclude_service_attributes": {
+                "type": "bool",
+                "description": "Indicates whether to exclude `service.name`, `service.instance.id` and `service.namespace` resource attributes from being converted to metric attributes."
+              },
+              "excluded": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Represents a list of patterns (supporting wildcards '*' and '?') of resource attribute keys to exclude, overriding anything that matched Included."
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Represents a list of patterns (supporting wildcards '*' and '?') of resource attribute keys to include."
               }
             }
           },
@@ -4344,6 +7344,292 @@
                 "type": "int"
               }
             }
+          },
+          "http": {
+            "type": "object",
+            "added": "0.159.0",
+            "properties": {
+              "auth": {
+                "type": "object",
+                "properties": {
+                  "authenticator": {
+                    "type": "string",
+                    "description": "ID of the auth extension to use.",
+                    "examples": [
+                      "basicauth/client"
+                    ]
+                  }
+                },
+                "required": [
+                  "authenticator"
+                ],
+                "description": "Auth configuration for outgoing HTTP calls."
+              },
+              "compression": {
+                "type": "string",
+                "description": "The compression key for supported compression types within collector."
+              },
+              "compression_params": {
+                "type": "object",
+                "description": "Advanced configuration options for the Compression"
+              },
+              "cookies": {
+                "type": "object",
+                "description": "Configures the cookie management of the HTTP client."
+              },
+              "dialer_middleware": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Specifies the name of the extension to use."
+                  }
+                },
+                "description": "Dialer middleware is a handler customizing how the client will dial connections over TCP."
+              },
+              "endpoint": {
+                "type": "string",
+                "description": "The target URL to send data to (e.g.: http://some.url:9411/v1/traces)."
+              },
+              "force_attempt_http2": {
+                "type": "bool",
+                "description": "Force the HTTP transport to attempt HTTP/2."
+              },
+              "headers": {
+                "type": "map",
+                "values": {
+                  "type": "string"
+                },
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "added": "0.139.0",
+                    "description": "The same pairs as a list of name/value entries.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "description": "Additional headers attached to each HTTP request sent by the client."
+              },
+              "http2_ping_timeout": {
+                "type": "duration",
+                "description": "Close the connection when an HTTP/2 ping gets no response within this time."
+              },
+              "http2_read_idle_timeout": {
+                "type": "duration",
+                "description": "Send an HTTP/2 ping after the connection has been idle this long."
+              },
+              "keepalive": {
+                "type": "object",
+                "added": "0.160.0",
+                "properties": {
+                  "enabled": {
+                    "type": "bool",
+                    "default": true,
+                    "description": "Set to false to disable HTTP keep-alives."
+                  },
+                  "idle_conn_timeout": {
+                    "type": "duration",
+                    "default": "90s"
+                  },
+                  "max_idle_conns": {
+                    "type": "int",
+                    "default": 100
+                  },
+                  "max_idle_conns_per_host": {
+                    "type": "int"
+                  }
+                },
+                "description": "Keepalive settings for the HTTP client."
+              },
+              "max_conns_per_host": {
+                "type": "int",
+                "description": "Limits the total number of connections per host, including connections in the dialing, active, and idle states."
+              },
+              "middlewares": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Specifies the name of the extension to use."
+                    }
+                  },
+                  "description": "Middleware defines the extension ID for a middleware component."
+                },
+                "description": "Used to add custom functionality to the HTTP client."
+              },
+              "proxy_url": {
+                "type": "string",
+                "description": "Proxy URL for outgoing requests."
+              },
+              "read_buffer_size": {
+                "type": "int",
+                "description": "Read buffer size in bytes."
+              },
+              "timeout": {
+                "type": "duration",
+                "description": "Timeout parameter configures `http.Client.Timeout`."
+              },
+              "tls": {
+                "type": "object",
+                "properties": {
+                  "insecure": {
+                    "type": "bool",
+                    "default": false
+                  },
+                  "ca_file": {
+                    "type": "string"
+                  },
+                  "cert_file": {
+                    "type": "string"
+                  },
+                  "key_file": {
+                    "type": "string"
+                  },
+                  "ca_pem": {
+                    "type": "string"
+                  },
+                  "cert_pem": {
+                    "type": "string"
+                  },
+                  "key_pem": {
+                    "type": "string"
+                  },
+                  "include_system_ca_certs_pool": {
+                    "type": "bool"
+                  },
+                  "min_version": {
+                    "type": "string",
+                    "examples": [
+                      "1.2"
+                    ]
+                  },
+                  "max_version": {
+                    "type": "string"
+                  },
+                  "cipher_suites": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "curve_preferences": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "reload_interval": {
+                    "type": "duration"
+                  },
+                  "insecure_skip_verify": {
+                    "type": "bool",
+                    "default": false
+                  },
+                  "server_name_override": {
+                    "type": "string"
+                  },
+                  "tpm": {
+                    "type": "object",
+                    "properties": {
+                      "auth": {
+                        "type": "string",
+                        "secret": true,
+                        "description": "The authorization value of the TLS key stored in the TPM."
+                      },
+                      "enabled": {
+                        "type": "bool"
+                      },
+                      "owner_auth": {
+                        "type": "string",
+                        "secret": true,
+                        "description": "The owner authorization value of the TPM."
+                      },
+                      "path": {
+                        "type": "string",
+                        "description": "The path to the TPM device or Unix domain socket."
+                      }
+                    },
+                    "description": "Trusted platform module configuration"
+                  }
+                },
+                "description": "TLS struct exposes TLS client configuration."
+              },
+              "write_buffer_size": {
+                "type": "int",
+                "description": "Write buffer size in bytes."
+              }
+            },
+            "description": "HTTP client settings in a nested block; they take precedence over the flat ones."
+          },
+          "resource_constant_labels": {
+            "type": "object",
+            "added": "0.160.0",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": false,
+                "description": "Copy resource attributes onto every metric as labels."
+              },
+              "exclude_service_attributes": {
+                "type": "bool",
+                "description": "Indicates whether to exclude `service.name`, `service.instance.id` and `service.namespace` resource attributes from being converted to metric attributes."
+              },
+              "excluded": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Represents a list of patterns (supporting wildcards '*' and '?') of resource attribute keys to exclude, overriding anything that matched Included."
+              },
+              "included": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Represents a list of patterns (supporting wildcards '*' and '?') of resource attribute keys to include."
+              }
+            },
+            "description": "Controls which resource attributes are added as constant labels on Prometheus metrics."
+          },
+          "compression_params": {
+            "type": "object",
+            "description": "Advanced configuration options for the Compression"
+          },
+          "dialer_middleware": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Specifies the name of the extension to use."
+              }
+            },
+            "description": "Dialer middleware is a handler customizing how the client will dial connections over TCP."
+          },
+          "middlewares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Specifies the name of the extension to use."
+                }
+              },
+              "description": "Middleware defines the extension ID for a middleware component."
+            },
+            "description": "Used to add custom functionality to the HTTP client."
           }
         },
         "required": [
@@ -4571,6 +7857,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -4627,6 +7936,29 @@
           },
           "metadata": {
             "type": "object"
+          },
+          "signal_header": {
+            "type": "bool",
+            "added": "0.160.0",
+            "description": "Adds the \"otelcol.signal\" header to every outgoing Kafka record."
+          },
+          "conn_idle_timeout": {
+            "type": "duration",
+            "added": "0.146.0",
+            "description": "Specifies the time after which idle connections are not reused and may be closed."
+          },
+          "dial_timeout": {
+            "type": "duration",
+            "added": "0.164.0",
+            "description": "Specifies the time allowed to establish a connection to a broker (default 10s)."
+          },
+          "rack_id": {
+            "type": "string",
+            "description": "Provides the rack identifier for this client to enable rack-aware replica selection when supported by the brokers."
+          },
+          "use_leader_epoch": {
+            "type": "bool",
+            "description": "When enabled, the consumer uses the leader epoch returned by brokers (KIP-320) to detect log truncation."
           }
         }
       }
@@ -4670,6 +8002,10 @@
               },
               "max_backups": {
                 "type": "int"
+              },
+              "localtime": {
+                "type": "bool",
+                "description": "Determines if the time used for formatting the timestamps in backup files is the computer's local time."
               }
             }
           },
@@ -4764,6 +8100,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "timeout": {
+            "type": "duration",
+            "description": "The timeout for every attempt to send data to the backend."
           }
         },
         "required": [
@@ -4805,6 +8145,68 @@
                   "gzip"
                 ],
                 "default": "none"
+              },
+              "access_key": {
+                "type": "string"
+              },
+              "acl": {
+                "type": "string",
+                "description": "The canned ACL to use when uploading objects."
+              },
+              "disable_ssl": {
+                "type": "bool",
+                "description": "Use HTTP instead of HTTPS."
+              },
+              "endpoint": {
+                "type": "string",
+                "description": "The URL used for communicated with S3."
+              },
+              "file_prefix": {
+                "type": "string",
+                "description": "The filename prefix used for the file to avoid any potential collisions."
+              },
+              "retry_max_attempts": {
+                "type": "int",
+                "description": "Specifies the maximum number of attempts for S3 client."
+              },
+              "retry_max_backoff": {
+                "type": "duration",
+                "description": "Specifies the maximum backoff delay for S3 client."
+              },
+              "retry_mode": {
+                "type": "string",
+                "description": "Specifies the retry mode for S3 client, default is \"standard\"."
+              },
+              "role_arn": {
+                "type": "string",
+                "description": "The role policy to use when interacting with S3"
+              },
+              "s3_base_prefix": {
+                "type": "string",
+                "description": "The root key (directory) prefix used to write the file."
+              },
+              "s3_force_path_style": {
+                "type": "bool",
+                "description": "Sets the value for force path style."
+              },
+              "s3_partition_format": {
+                "type": "string",
+                "description": "Used to provide the rollup on how data is written."
+              },
+              "s3_partition_timezone": {
+                "type": "string",
+                "description": "Used to provide timezone for partition time."
+              },
+              "secret_key": {
+                "type": "string",
+                "secret": true
+              },
+              "storage_class": {
+                "type": "string"
+              },
+              "unique_key_func_name": {
+                "type": "string",
+                "description": "Specifies a function to use for generating a unique string as part of the S3 key."
               }
             },
             "required": [
@@ -5216,6 +8618,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -5239,6 +8664,19 @@
           },
           "json": {
             "type": "bool"
+          },
+          "database_engine": {
+            "type": "object",
+            "added": "0.163.0",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "params": {
+                "type": "string"
+              }
+            },
+            "description": "The database engine to use when creating the database."
           }
         },
         "required": [
@@ -5335,6 +8773,14 @@
                 "items": {
                   "type": "int"
                 }
+              },
+              "retry_on_document_status": {
+                "type": "array",
+                "added": "0.157.0",
+                "items": {
+                  "type": "int"
+                },
+                "description": "Configures the status codes that trigger document level retries for failed documents in a successful bulk HTTP response."
               }
             }
           },
@@ -5350,6 +8796,14 @@
                   "bodymap"
                 ],
                 "default": "otel"
+              },
+              "allowed_modes": {
+                "type": "array",
+                "added": "0.121.0",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Controls the allowed document mapping modes specified through X-Elastic-Mapping-Mode client metadata."
               }
             }
           },
@@ -5547,6 +9001,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -5584,6 +9061,45 @@
                 "type": "int"
               }
             }
+          },
+          "version_detection": {
+            "type": "object",
+            "added": "0.163.0",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "description": "Controls whether version detection is performed at startup."
+              }
+            },
+            "description": "Configures whether the exporter queries Elasticsearch at startup for its version and build flavor."
+          },
+          "compression_params": {
+            "type": "object",
+            "description": "Advanced configuration options for the Compression"
+          },
+          "dialer_middleware": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Specifies the name of the extension to use."
+              }
+            },
+            "description": "Dialer middleware is a handler customizing how the client will dial connections over TCP."
+          },
+          "middlewares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Specifies the name of the extension to use."
+                }
+              },
+              "description": "Middleware defines the extension ID for a middleware component."
+            },
+            "description": "Used to add custom functionality to the HTTP client."
           }
         }
       }
@@ -5834,6 +9350,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -5980,6 +9519,34 @@
                 "type": "int"
               }
             }
+          },
+          "compression_params": {
+            "type": "object",
+            "description": "Advanced configuration options for the Compression"
+          },
+          "dialer_middleware": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Specifies the name of the extension to use."
+              }
+            },
+            "description": "Dialer middleware is a handler customizing how the client will dial connections over TCP."
+          },
+          "middlewares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Specifies the name of the extension to use."
+                }
+              },
+              "description": "Middleware defines the extension ID for a middleware component."
+            },
+            "description": "Used to add custom functionality to the HTTP client."
           }
         },
         "required": [
@@ -6149,6 +9716,16 @@
           "save_to_file": {
             "type": "string",
             "description": "Also write the CPU profile to this file."
+          },
+          "dialer": {
+            "type": "object",
+            "properties": {
+              "timeout": {
+                "type": "duration",
+                "description": "The maximum amount of time a dial will wait for a connect to complete."
+              }
+            },
+            "description": "Contains options for connecting to an address."
           }
         }
       }
@@ -6233,6 +9810,166 @@
             "items": {
               "type": "string"
             }
+          },
+          "auth": {
+            "type": "object",
+            "properties": {
+              "authenticator": {
+                "type": "string",
+                "description": "ID of a server auth extension."
+              },
+              "request_params": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "A list of parameters that should be extracted from the request and added to the context."
+              }
+            },
+            "description": "Auth for this receiver"
+          },
+          "cors": {
+            "type": "object",
+            "properties": {
+              "allowed_origins": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Origins allowed; wildcards with *."
+              },
+              "allowed_headers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "max_age": {
+                "type": "int",
+                "description": "Preflight cache seconds."
+              },
+              "exposed_headers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Sets the value of the Access-Control-Expose-Headers response header, indicating which headers are safe to expose to the API of a CORS response."
+              }
+            },
+            "description": "Configures the server for HTTP cross-origin resource sharing (CORS)."
+          },
+          "include_metadata": {
+            "type": "bool",
+            "description": "Propagate the client metadata of incoming requests to downstream consumers."
+          },
+          "listener_middleware": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Specifies the name of the extension to use."
+              }
+            },
+            "description": "Listener middleware is a handler customizing how the server will listen for connections over TCP."
+          },
+          "max_request_body_size": {
+            "type": "int",
+            "description": "Sets the maximum request body size in bytes."
+          },
+          "middlewares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Specifies the name of the extension to use."
+                }
+              },
+              "description": "Middleware defines the extension ID for a middleware component."
+            },
+            "description": "Used to add custom functionality to the HTTP server."
+          },
+          "tls": {
+            "type": "object",
+            "properties": {
+              "ca_file": {
+                "type": "string"
+              },
+              "cert_file": {
+                "type": "string"
+              },
+              "key_file": {
+                "type": "string"
+              },
+              "client_ca_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "client_ca_file_reload": {
+                "type": "bool",
+                "description": "Reload the ClientCAs file when it is modified (optional, default false)"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
+              }
+            },
+            "description": "TLS struct exposes TLS client configuration."
           }
         }
       }
@@ -6275,6 +10012,32 @@
               "password": {
                 "type": "string",
                 "secret": true
+              },
+              "password_file": {
+                "type": "string",
+                "description": "File that contains the password."
+              },
+              "secret_provider": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The component ID of the secret provider extension."
+                  },
+                  "password_key": {
+                    "type": "string",
+                    "description": "The JSON key for the password in the secret value (client_auth only)."
+                  },
+                  "username_key": {
+                    "type": "string",
+                    "description": "The JSON key for the username in the secret value (client_auth only)."
+                  }
+                },
+                "description": "SecretProvider references an external extension that supplies credentials as a JSON secret."
+              },
+              "username_file": {
+                "type": "string",
+                "description": "File that contains the username."
               }
             }
           },
@@ -6286,6 +10049,24 @@
               },
               "inline": {
                 "type": "string"
+              },
+              "secret_provider": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The component ID of the secret provider extension."
+                  },
+                  "password_key": {
+                    "type": "string",
+                    "description": "The JSON key for the password in the secret value (client_auth only)."
+                  },
+                  "username_key": {
+                    "type": "string",
+                    "description": "The JSON key for the username in the secret value (client_auth only)."
+                  }
+                },
+                "description": "SecretProvider references an external extension that supplies the htpasswd content."
               }
             }
           }
@@ -6322,6 +10103,28 @@
           },
           "header": {
             "type": "string"
+          },
+          "retry_on_failure": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "description": "Retry while the file is missing."
+              },
+              "max_retries": {
+                "type": "int",
+                "description": "How many times to retry."
+              },
+              "interval": {
+                "type": "duration",
+                "description": "Time between retries."
+              }
+            },
+            "description": "Configures startup retry behavior when the file referenced by Filename is not yet available."
+          },
+          "wait_for_token_file": {
+            "type": "bool",
+            "description": "Block start until the token file is read successfully."
           }
         }
       }
@@ -6424,6 +10227,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -6497,6 +10323,15 @@
                     "delete"
                   ],
                   "default": "upsert"
+                },
+                "default_value": {
+                  "type": "string"
+                },
+                "from_attribute": {
+                  "type": "string"
+                },
+                "value_file": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -6977,6 +10812,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -7170,6 +11028,44 @@
           },
           "write_buffer_size": {
             "type": "int"
+          },
+          "pick_first": {
+            "type": "object",
+            "properties": {
+              "shuffle_address_list": {
+                "type": "bool",
+                "description": "Shuffle the resolved addresses before connecting, to spread clients across backends."
+              }
+            },
+            "description": "Configures the pick_first balancer."
+          },
+          "dialer_middleware": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Specifies the name of the extension to use."
+              }
+            },
+            "description": "Dialer middleware is a handler customizing how the client will dial connections over TCP."
+          },
+          "middlewares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Specifies the name of the extension to use."
+                }
+              },
+              "description": "Middleware defines the extension ID for a middleware component."
+            },
+            "description": "Middlewares for the gRPC client."
+          },
+          "user_agent": {
+            "type": "string",
+            "description": "Overrides the default user-agent header sent on gRPC requests."
           }
         },
         "required": [
@@ -7296,6 +11192,29 @@
               },
               "server_name_override": {
                 "type": "string"
+              },
+              "tpm": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The authorization value of the TLS key stored in the TPM."
+                  },
+                  "enabled": {
+                    "type": "bool"
+                  },
+                  "owner_auth": {
+                    "type": "string",
+                    "secret": true,
+                    "description": "The owner authorization value of the TPM."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The path to the TPM device or Unix domain socket."
+                  }
+                },
+                "description": "Trusted platform module configuration"
               }
             }
           },
@@ -7518,6 +11437,34 @@
                 "type": "int"
               }
             }
+          },
+          "compression_params": {
+            "type": "object",
+            "description": "Advanced configuration options for the Compression"
+          },
+          "dialer_middleware": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Specifies the name of the extension to use."
+              }
+            },
+            "description": "Dialer middleware is a handler customizing how the client will dial connections over TCP."
+          },
+          "middlewares": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Specifies the name of the extension to use."
+                }
+              },
+              "description": "Middleware defines the extension ID for a middleware component."
+            },
+            "description": "Used to add custom functionality to the HTTP client."
           }
         },
         "required": [

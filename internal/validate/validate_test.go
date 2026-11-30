@@ -1097,3 +1097,113 @@ func TestEffectiveConfigFromCollector(t *testing.T) {
 		t.Errorf("as written: expected only the missing scrapers, got:\n%s", messages(r))
 	}
 }
+
+func TestV0166FieldsAsWritten(t *testing.T) {
+	// Fields otelcol-contrib v0.166.0 has, found by validating what it
+	// prints with print-config; each was once an "Unrecognized field".
+	r := Validate(mustRegistry(t), `receivers:
+  otlp:
+    protocols:
+      grpc:
+        tls:
+          cert_file: /c.pem
+          key_file: /k.pem
+          client_ca_file: /ca.pem
+          client_ca_file_reload: true
+  postgresql:
+    endpoint: localhost:5432
+    username: u
+    password: ${env:PG_PASSWORD}
+    connect_database: postgres
+    resource_attributes:
+      postgresql.database.name:
+        enabled: true
+  redis:
+    endpoint: localhost:6379
+    transport: tcp
+    metrics:
+      redis.clients.connected:
+        enabled: true
+    resource_attributes:
+      server.address:
+        enabled: true
+processors:
+  k8s_attributes:
+    context: kind-dev
+    kube_api_qps: 7.5
+    kube_api_burst: 20
+    kubelet:
+      enabled: true
+      poll_interval: 30s
+  redaction:
+    allow_all_keys: true
+    masking_string: '[MASKED]'
+  tail_sampling:
+    num_shards: 4
+    policies: []
+exporters:
+  kafka:
+    brokers: [localhost:9092]
+    conn_idle_timeout: 1m
+    dial_timeout: 5s
+    rack_id: rack-a
+    signal_header: true
+    use_leader_epoch: false
+  clickhouse:
+    endpoint: tcp://localhost:9000
+    database_engine:
+      name: Replicated
+      params: "'/clickhouse/{database}', '{shard}', '{replica}'"
+  elasticsearch:
+    endpoints: [https://localhost:9200]
+    compression_params:
+      level: 5
+    version_detection:
+      enabled: false
+    mapping:
+      allowed_modes: [otel, ecs]
+    retry:
+      retry_on_document_status: [429]
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    resource_constant_labels:
+      included: ["service.*"]
+      excluded: [service.instance.id]
+    resource_to_telemetry_conversion:
+      exclude_service_attributes: true
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [k8s_attributes, redaction, tail_sampling]
+      exporters: [kafka, clickhouse, elasticsearch]
+    metrics:
+      receivers: [postgresql, redis]
+      exporters: [prometheus]
+`, "0.166.0", "contrib")
+	for _, d := range r.Diagnostics {
+		if d.Severity == SevError || strings.Contains(d.Message, "Unrecognized field") {
+			t.Errorf("unexpected: %s", d.Message)
+		}
+	}
+}
+
+func TestFieldVersionsFromChangelog(t *testing.T) {
+	reg := mustRegistry(t)
+	cases := []struct {
+		name, config, version, want string
+	}{
+		{"kafka dial_timeout before v0.164.0", `exporters:
+  kafka:
+    dial_timeout: 5s`, "0.163.0", "Field 'dial_timeout' is not available in v0.163.0 (added in v0.164.0)."},
+		{"redaction masking_string before v0.165.0", `processors:
+  redaction:
+    masking_string: x`, "0.164.0", "Field 'masking_string' is not available in v0.164.0 (added in v0.165.0)."},
+	}
+	for _, c := range cases {
+		msgs := messages(Validate(reg, c.config, c.version, "contrib"))
+		if !strings.Contains(msgs, c.want) {
+			t.Errorf("%s: expected %q, got:\n%s", c.name, c.want, msgs)
+		}
+	}
+}
