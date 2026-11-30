@@ -554,7 +554,14 @@ export default function App() {
           pipeline={selected.pipeline}
           component={selectedComponent}
           initialConfig={getComponentConfig(yamlText, resolveSection(selected), selected.id)}
-          onApply={(config) => setYamlText((prev) => setComponentConfig(prev, resolveSection(selected), selected.id, config))}
+          takenIds={model.sections[resolveSection(selected)].filter((x) => x !== selected.id)}
+          onApply={(config, id) => {
+            const section = resolveSection(selected)
+            setYamlText((prev) => {
+              const next = selectedComponent ? setComponentConfig(prev, section, selected.id, config) : prev
+              return id === selected.id ? next : renameComponent(next, section, selected.id, id)
+            })
+          }}
           onRemove={() => {
             const sel = selected
             const section = resolveSection(sel)

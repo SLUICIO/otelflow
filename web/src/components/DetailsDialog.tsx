@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { instanceName, nameError, withName } from '../lib/componentId'
 import type { Component, Kind } from '../types'
+import { componentType } from '../types'
 import { SchemaForm } from './SchemaForm'
 
 interface Props {
@@ -9,7 +11,10 @@ interface Props {
   pipeline?: string
   component: Component | undefined
   initialConfig: unknown
-  onApply: (config: unknown) => void
+  /** IDs of the other components in the same section, which a new name may not take. */
+  takenIds: string[]
+  /** id is the component's new ID when its name changed. */
+  onApply: (config: unknown, id: string) => void
   onRemove: () => void
   onClose: () => void
 }
@@ -18,13 +23,18 @@ interface Props {
  * Detail/edit dialog for an existing component. Same modal presentation as
  * the add-component dialog so both node interactions behave alike.
  */
-export function DetailsDialog({ kind, id, pipeline, component, initialConfig, onApply, onRemove, onClose }: Props) {
+export function DetailsDialog({ kind, id, pipeline, component, initialConfig, takenIds, onApply, onRemove, onClose }: Props) {
   const [config, setConfig] = useState<Record<string, unknown>>(
     initialConfig && typeof initialConfig === 'object' && !Array.isArray(initialConfig)
       ? (initialConfig as Record<string, unknown>)
       : {},
   )
   const [dirty, setDirty] = useState(false)
+  const type = componentType(id)
+  const [name, setName] = useState(instanceName(id))
+  const newId = withName(type, name)
+  const renamed = newId !== id
+  const nameErr = renamed ? nameError(type, name, takenIds) : null
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -36,6 +46,30 @@ export function DetailsDialog({ kind, id, pipeline, component, initialConfig, on
           <button className="btn btn--link" onClick={onClose} aria-label="Close">✕</button>
         </div>
         <div className="modal-body">
+          <div className="form-field" style={{ marginBottom: 14 }}>
+            <label className="form-label" htmlFor="component-name">
+              <span>Name</span>
+              <span className="muted small">optional; tells components of one type apart</span>
+            </label>
+            <div className="name-input">
+              <span className="mono muted">{type}/</span>
+              <input
+                id="component-name"
+                className="text-input mono"
+                type="text"
+                value={name}
+                spellCheck={false}
+                autoComplete="off"
+                placeholder="no name"
+                aria-invalid={nameErr ? true : undefined}
+                aria-describedby="component-name-desc"
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+            <div id="component-name-desc" className="form-desc" style={nameErr ? { color: 'var(--err)' } : undefined}>
+              {nameErr ?? (renamed ? `Renames '${id}' to '${newId}' here and wherever it is used.` : `Pipelines and other references follow a rename.`)}
+            </div>
+          </div>
           {component ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <p className="dialog-desc">{component.description}</p>
@@ -96,12 +130,12 @@ export function DetailsDialog({ kind, id, pipeline, component, initialConfig, on
           </button>
           <div style={{ display: 'flex', gap: 10 }}>
             <button className="btn" onClick={onClose}>Cancel</button>
-            {component && (
+            {(component || renamed) && (
               <button
                 className="btn btn--primary"
-                disabled={!dirty}
+                disabled={(!dirty && !renamed) || !!nameErr}
                 onClick={() => {
-                  onApply(config)
+                  onApply(config, newId)
                   onClose()
                 }}
               >
