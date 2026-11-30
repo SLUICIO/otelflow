@@ -2947,13 +2947,19 @@
           "extra_metadata_labels": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "string"
             }
           },
           "metric_groups": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "string",
+              "enum": [
+                "container",
+                "pod",
+                "node",
+                "volume"
+              ]
             }
           },
           "k8s_api_config": {
@@ -3156,7 +3162,8 @@
             }
           },
           "k8s_leader_elector": {
-            "type": "object"
+            "type": "string",
+            "description": "ID of the k8s_leader_elector extension to use."
           },
           "context": {
             "type": "string",
@@ -4981,34 +4988,195 @@
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
-            }
+              "properties": {
+                "context": {
+                  "type": "string",
+                  "description": "OTTL context the statements run in (e.g. resource, scope, span, spanevent, metric, datapoint, log, profile). Inferred when unset."
+                },
+                "conditions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "OTTL conditions; the statements run when any of them is true."
+                },
+                "statements": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "OTTL statements to execute."
+                },
+                "error_mode": {
+                  "type": "string",
+                  "enum": [
+                    "ignore",
+                    "silent",
+                    "propagate"
+                  ],
+                  "description": "Overrides the processor error_mode for this group."
+                },
+                "shared_cache": {
+                  "type": "bool",
+                  "description": "Share the per-context cache with other groups that enable it."
+                }
+              },
+              "anyOf": [
+                {
+                  "type": "string",
+                  "added": "0.119.0",
+                  "description": "A single OTTL statement (flat style); the context is inferred."
+                }
+              ]
+            },
+            "description": "OTTL statements for traces, as plain statements or as groups with a context."
           },
           "metric_statements": {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
-            }
+              "properties": {
+                "context": {
+                  "type": "string",
+                  "description": "OTTL context the statements run in (e.g. resource, scope, span, spanevent, metric, datapoint, log, profile). Inferred when unset."
+                },
+                "conditions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "OTTL conditions; the statements run when any of them is true."
+                },
+                "statements": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "OTTL statements to execute."
+                },
+                "error_mode": {
+                  "type": "string",
+                  "enum": [
+                    "ignore",
+                    "silent",
+                    "propagate"
+                  ],
+                  "description": "Overrides the processor error_mode for this group."
+                },
+                "shared_cache": {
+                  "type": "bool",
+                  "description": "Share the per-context cache with other groups that enable it."
+                }
+              },
+              "anyOf": [
+                {
+                  "type": "string",
+                  "added": "0.119.0",
+                  "description": "A single OTTL statement (flat style); the context is inferred."
+                }
+              ]
+            },
+            "description": "OTTL statements for metrics, as plain statements or as groups with a context."
           },
           "log_statements": {
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": true
-            }
+              "properties": {
+                "context": {
+                  "type": "string",
+                  "description": "OTTL context the statements run in (e.g. resource, scope, span, spanevent, metric, datapoint, log, profile). Inferred when unset."
+                },
+                "conditions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "OTTL conditions; the statements run when any of them is true."
+                },
+                "statements": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "OTTL statements to execute."
+                },
+                "error_mode": {
+                  "type": "string",
+                  "enum": [
+                    "ignore",
+                    "silent",
+                    "propagate"
+                  ],
+                  "description": "Overrides the processor error_mode for this group."
+                },
+                "shared_cache": {
+                  "type": "bool",
+                  "description": "Share the per-context cache with other groups that enable it."
+                }
+              },
+              "anyOf": [
+                {
+                  "type": "string",
+                  "added": "0.119.0",
+                  "description": "A single OTTL statement (flat style); the context is inferred."
+                }
+              ]
+            },
+            "description": "OTTL statements for logs, as plain statements or as groups with a context."
           },
           "flatten_data": {
             "type": "bool",
+            "removed": "0.165.0",
             "default": false,
-            "description": "Temporarily flatten logs to one point per resource/scope while statements run."
+            "description": "Temporarily flatten logs to one point per resource/scope while statements run. Replaced by flatten.log."
           },
           "profile_statements": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "object",
+              "properties": {
+                "context": {
+                  "type": "string",
+                  "description": "OTTL context the statements run in (e.g. resource, scope, span, spanevent, metric, datapoint, log, profile). Inferred when unset."
+                },
+                "conditions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "OTTL conditions; the statements run when any of them is true."
+                },
+                "statements": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "OTTL statements to execute."
+                },
+                "error_mode": {
+                  "type": "string",
+                  "enum": [
+                    "ignore",
+                    "silent",
+                    "propagate"
+                  ],
+                  "description": "Overrides the processor error_mode for this group."
+                },
+                "shared_cache": {
+                  "type": "bool",
+                  "description": "Share the per-context cache with other groups that enable it."
+                }
+              },
+              "anyOf": [
+                {
+                  "type": "string",
+                  "added": "0.119.0",
+                  "description": "A single OTTL statement (flat style); the context is inferred."
+                }
+              ]
             },
-            "description": "OTTL statements for the profiles signal."
+            "description": "OTTL statements for profiles, as plain statements or as groups with a context."
           },
           "flatten": {
             "type": "object",
@@ -5067,12 +5235,15 @@
             "type": "bool"
           },
           "tail_storage": {
-            "type": "object"
+            "type": "string",
+            "description": "ID of a storage extension that holds traces awaiting a decision."
           },
           "sample_on_first_match": {
             "type": "bool"
           },
-          "sampling_strategy": {},
+          "sampling_strategy": {
+            "type": "string"
+          },
           "drop_pending_traces_on_shutdown": {
             "type": "bool"
           },
@@ -5293,7 +5464,14 @@
             "type": "duration"
           },
           "initial_value": {
-            "type": "object"
+            "type": "string",
+            "default": "auto",
+            "examples": [
+              "auto",
+              "keep",
+              "drop"
+            ],
+            "description": "How to handle the first data point of a series: auto, keep or drop. A collector reports it as 0, 1 or 2."
           }
         }
       }
@@ -6992,7 +7170,8 @@
             "type": "string",
             "examples": [
               "https://prom.example.com/api/v1/write"
-            ]
+            ],
+            "description": "Remote write URL. Required, either here or as http.endpoint."
           },
           "headers": {
             "type": "map",
@@ -7253,7 +7432,10 @@
           "add_metric_suffixes": {
             "type": "bool"
           },
-          "translation_strategy": {},
+          "translation_strategy": {
+            "type": "string",
+            "description": "How OTLP metric and attribute names become Prometheus names; takes precedence over add_metric_suffixes."
+          },
           "send_metadata": {
             "type": "bool"
           },
@@ -7314,7 +7496,12 @@
             "type": "string"
           },
           "protobuf_message": {
-            "type": "object"
+            "type": "string",
+            "examples": [
+              "prometheus.WriteRequest",
+              "io.prometheus.write.v2.Request"
+            ],
+            "description": "Remote write protocol message: prometheus.WriteRequest (v1) or io.prometheus.write.v2.Request (v2)."
           },
           "force_attempt_http2": {
             "type": "bool",
@@ -7571,7 +7758,7 @@
                 "description": "Write buffer size in bytes."
               }
             },
-            "description": "HTTP client settings in a nested block; they take precedence over the flat ones."
+            "description": "HTTP client settings in a nested block; they take precedence over the flat ones. The endpoint can be set here instead of at the top level."
           },
           "resource_constant_labels": {
             "type": "object",
@@ -7631,10 +7818,7 @@
             },
             "description": "Used to add custom functionality to the HTTP client."
           }
-        },
-        "required": [
-          "endpoint"
-        ]
+        }
       }
     },
     {
@@ -8024,7 +8208,8 @@
             "type": "bool"
           },
           "encoding": {
-            "type": "object"
+            "type": "string",
+            "description": "ID of an encoding extension to marshal the data with."
           },
           "compression_params": {
             "type": "object"
@@ -8359,7 +8544,8 @@
             "default": "5s"
           },
           "encoding": {
-            "type": "object"
+            "type": "string",
+            "description": "ID of an encoding extension to marshal the data with."
           },
           "encoding_file_extension": {
             "type": "string"
@@ -10340,7 +10526,8 @@
             }
           },
           "additional_auth": {
-            "type": "object"
+            "type": "string",
+            "description": "ID of another auth extension to run after this one."
           }
         },
         "required": [

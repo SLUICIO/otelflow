@@ -1,0 +1,270 @@
+# Fields otelcol-contrib v0.166.0 has that OTelFlow's curated schemas once
+# flagged as unrecognized or mistyped, across commonly used components,
+# with their v0.166.0 names. The collector accepts it (validate fails only
+# later, building syslog's TLS from a file that holds no certificate).
+# File paths point at this file so that print-config finds them.
+extensions:
+  basic_auth/client:
+    client_auth:
+      username_file: /cfg/components-v0.166.0.source.yaml
+      password_file: /cfg/components-v0.166.0.source.yaml
+  bearertokenauth:
+    filename: /cfg/components-v0.166.0.source.yaml
+    wait_for_token_file: false
+    retry_on_failure:
+      enabled: true
+      max_retries: 3
+      interval: 1s
+  headers_setter:
+    headers:
+      - key: X-Tenant
+        from_context: tenant
+        default_value: none
+receivers:
+  file_log:
+    include: [/var/log/*.log]
+    poll_interval: 500ms
+    max_log_size: 1MiB
+    fingerprint_size: 1kb
+    encoding: utf-8
+    storage: file_storage
+    retry_on_failure:
+      enabled: true
+      initial_interval: 1s
+    multiline:
+      line_start_pattern: '^\d{4}'
+    attributes:
+      source: file
+    resource:
+      host: x
+    exclude_older_than: 24h
+    max_concurrent_files: 16
+    header:
+      pattern: '^#'
+      metadata_operators:
+        - type: regex_parser
+          regex: '^# (?P<k>.*)'
+  syslog:
+    protocol: rfc5424
+    tcp:
+      listen_address: 0.0.0.0:54526
+      max_log_size: 2MiB
+      tls:
+        cert_file: /cfg/components-v0.166.0.source.yaml
+        key_file: /cfg/components-v0.166.0.source.yaml
+    on_error: send
+    max_octets: 8192
+  tcp_log:
+    listen_address: 0.0.0.0:54527
+    max_log_size: 1MiB
+    encoding: utf-8
+    add_attributes: true
+  jaeger:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:14250
+        max_recv_msg_size_mib: 8
+        include_metadata: true
+        keepalive:
+          server_parameters:
+            max_connection_idle: 11s
+      thrift_http:
+        endpoint: 0.0.0.0:14268
+        max_request_body_size: 1000000
+        read_timeout: 10s
+      thrift_compact:
+        endpoint: 0.0.0.0:6831
+        queue_size: 1000
+        workers: 4
+  zipkin:
+    endpoint: 0.0.0.0:9411
+    include_metadata: true
+    read_header_timeout: 5s
+    cors:
+      allowed_origins: ["https://*.example.com"]
+  http_check:
+    targets:
+      - endpoint: https://example.invalid
+        method: GET
+        timeout: 5s
+        tls:
+          insecure_skip_verify: true
+        headers:
+          X-A: b
+        validations:
+          - contains: ok
+  kubelet_stats:
+    auth_type: serviceAccount
+    endpoint: https://node:10250
+    insecure_skip_verify: true
+    kube_api_qps: 10.5
+    metric_groups: [container, pod, node]
+    extra_metadata_labels: [container.id]
+    kube_api_burst: 20
+    metrics:
+      k8s.pod.cpu.usage:
+        enabled: true
+  k8s_cluster:
+    auth_type: serviceAccount
+    kube_api_qps: 5
+    kube_api_burst: 10
+    collect_sidecar_container_metrics: true
+  docker_stats:
+    endpoint: unix:///var/run/docker.sock
+    stream_stats: false
+    container_labels_to_resource_attributes:
+      - regexp: '^app\..*'
+  file_stats:
+    include: /var/log/*.log
+    resource_attributes:
+      file.path:
+        enabled: true
+  kafka:
+    brokers: [localhost:9092]
+    rack_id: rack-a
+    dial_timeout: 5s
+    conn_idle_timeout: 1m
+    use_leader_epoch: false
+    max_partition_fetch_size: 1048576
+    autocommit:
+      enable: true
+      interval: 1s
+    group_rebalance_strategies: [cooperative-sticky]
+    logs:
+      topics: [otlp_logs]
+  redis:
+    endpoint: localhost:6379
+    transport: tcp
+    metrics:
+      redis.clients.connected:
+        enabled: true
+    resource_attributes:
+      server.address:
+        enabled: true
+  postgresql:
+    endpoint: localhost:5432
+    username: u
+    password: ${env:PG_PASSWORD:-postgres}
+    connect_database: postgres
+    resource_attributes:
+      postgresql.database.name:
+        enabled: true
+processors:
+  transform/flat:
+    trace_statements:
+      - set(span.name, "x")
+  transform/groups:
+    error_mode: ignore
+    metric_statements:
+      - context: datapoint
+        conditions: ['attributes["a"] == "b"']
+        statements: ['set(attributes["c"], "d")']
+        shared_cache: true
+  cumulative_to_delta:
+    initial_value: keep
+  span:
+    include:
+      match_type: strict
+      services: [svc]
+    name:
+      from_attributes: [a]
+  k8s_attributes:
+    kube_api_qps: 10
+    kube_api_burst: 20
+    kubelet:
+      enabled: false
+      poll_interval: 30s
+  redaction:
+    allow_all_keys: true
+    masking_string: '[MASKED]'
+  tail_sampling:
+    num_shards: 4
+    policies:
+      - name: all
+        type: always_sample
+  filter:
+    metrics:
+      include:
+        match_type: regexp
+        metric_names: ['^a']
+        regexp:
+          cacheenabled: true
+          cachemaxnumentries: 10
+exporters:
+  kafka:
+    brokers: [localhost:9092]
+    rack_id: rack-a
+    dial_timeout: 5s
+    conn_idle_timeout: 1m
+    signal_header: true
+    use_leader_epoch: false
+  clickhouse:
+    endpoint: tcp://localhost:9000
+    database_engine:
+      name: Atomic
+  elasticsearch:
+    endpoints: [https://localhost:9200]
+    compression: gzip
+    compression_params:
+      level: 5
+    version_detection:
+      enabled: false
+    mapping:
+      allowed_modes: [otel, ecs]
+    retry:
+      retry_on_document_status: [429]
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    resource_constant_labels:
+      included: ["service.*"]
+      excluded: ["service.instance.id"]
+  prometheus_remote_write:
+    protobuf_message: prometheus.WriteRequest
+    http:
+      endpoint: https://example.invalid/api/v1/write
+    resource_constant_labels:
+      included: ["k8s.*"]
+    wal:
+      directory: /tmp/wal
+      lag_record_frequency: 10s
+  load_balancing:
+    timeout: 5s
+    protocol:
+      otlp:
+        tls:
+          insecure: true
+    resolver:
+      static:
+        hostnames: [a:4317]
+  awss3:
+    s3uploader:
+      region: eu-north-1
+      s3_bucket: b
+      s3_partition_format: 'year=%Y/month=%m'
+      retry_mode: standard
+      retry_max_attempts: 5
+  otlp_grpc:
+    endpoint: backend:4317
+    user_agent: me/1.0
+    tls:
+      insecure: true
+  file:
+    path: /tmp/out.json
+    rotation:
+      max_megabytes: 10
+      localtime: true
+  debug: {}
+service:
+  extensions: [basic_auth/client, bearertokenauth, headers_setter]
+  pipelines:
+    traces:
+      receivers: [jaeger, zipkin, kafka]
+      processors: [transform/flat, span, k8s_attributes, redaction, tail_sampling]
+      exporters: [kafka, clickhouse, elasticsearch, load_balancing, awss3, otlp_grpc, file]
+    metrics:
+      receivers: [http_check, kubelet_stats, k8s_cluster, docker_stats, file_stats, redis, postgresql]
+      processors: [filter, transform/groups, cumulative_to_delta]
+      exporters: [prometheus, prometheus_remote_write]
+    logs:
+      receivers: [file_log, syslog, tcp_log]
+      exporters: [debug]

@@ -1,0 +1,2416 @@
+# The effective configuration otelcol-contrib v0.166.0 prints (print-config)
+# for components-v0.166.0.source.yaml, which sets fields the curated schemas
+# once missed or mistyped:
+#   cd testdata && podman run --rm -v $PWD:/cfg docker.io/otel/opentelemetry-collector-contrib:0.166.0 \
+#     print-config --config /cfg/components-v0.166.0.source.yaml
+connectors: {}
+exporters:
+    awss3:
+        encoding: null
+        encoding_file_extension: ""
+        marshaler: otlp_json
+        resource_attrs_to_s3:
+            s3_bucket: ""
+            s3_prefix: ""
+        retry_on_failure:
+            enabled: true
+            initial_interval: 5s
+            max_elapsed_time: 5m0s
+            max_interval: 30s
+            multiplier: 1.5
+            randomization_factor: 0.5
+        s3uploader:
+            access_key: '[REDACTED]'
+            acl: ""
+            compression: ""
+            disable_ssl: false
+            endpoint: ""
+            file_prefix: ""
+            region: eu-north-1
+            retry_max_attempts: 5
+            retry_max_backoff: 20s
+            retry_mode: standard
+            role_arn: ""
+            s3_base_prefix: ""
+            s3_bucket: b
+            s3_force_path_style: false
+            s3_partition_format: year=%Y/month=%m
+            s3_partition_timezone: ""
+            s3_prefix: ""
+            secret_key: '[REDACTED]'
+            storage_class: STANDARD
+            unique_key_func_name: ""
+        sending_queue:
+            batch: null
+            num_consumers: 10
+            queue_size: 1000
+            sizer: {}
+        timeout: 5s
+    clickhouse:
+        async_insert: true
+        cluster_name: ""
+        compress: ""
+        connection_params: {}
+        create_schema: true
+        database: default
+        database_engine:
+            name: Atomic
+            params: ""
+        endpoint: tcp://localhost:9000
+        json: false
+        logs_table_name: otel_logs
+        metrics_table_name: ""
+        metrics_tables:
+            exponential_histogram:
+                name: otel_metrics_exponential_histogram
+            gauge:
+                name: otel_metrics_gauge
+            histogram:
+                name: otel_metrics_histogram
+            sum:
+                name: otel_metrics_sum
+            summary:
+                name: otel_metrics_summary
+        password: '[REDACTED]'
+        profiles_table_name: otel_profiles
+        retry_on_failure:
+            enabled: true
+            initial_interval: 5s
+            max_elapsed_time: 5m0s
+            max_interval: 30s
+            multiplier: 1.5
+            randomization_factor: 0.5
+        sending_queue:
+            batch: null
+            num_consumers: 10
+            queue_size: 1000
+            sizer: {}
+        table_engine:
+            name: ""
+            params: ""
+        timeout: 5s
+        tls: {}
+        traces_table_name: otel_traces
+        ttl: 0s
+        username: ""
+    debug:
+        output_paths: []
+        sampling_initial: 2
+        sampling_thereafter: 1
+        sending_queue: null
+        use_internal_logger: true
+    elasticsearch:
+        api_key: '[REDACTED]'
+        bulk_response_filter_path: ""
+        cloudid: ""
+        compression: gzip
+        compression_params:
+            level: 5
+        discover:
+            interval: 0s
+            on_start: false
+        endpoints:
+            - https://localhost:9200
+        force_attempt_http2: true
+        include_source_on_error: null
+        keepalive:
+            idle_conn_timeout: 1m30s
+            max_idle_conns: 100
+        logs_dynamic_id:
+            enabled: false
+        logs_dynamic_pipeline:
+            enabled: false
+        logs_index: ""
+        logstash_format:
+            date_format: '%Y.%m.%d'
+            enabled: false
+            prefix_separator: '-'
+        mapping:
+            allowed_modes:
+                - otel
+                - ecs
+        metadata_keys: []
+        metrics_index: ""
+        password: '[REDACTED]'
+        pipeline: ""
+        retry:
+            enabled: true
+            initial_interval: 100ms
+            max_interval: 1m0s
+            max_retries: 0
+            retry_on_document_status:
+                - 429
+            retry_on_status:
+                - 400
+                - 401
+                - 403
+                - 404
+                - 409
+                - 429
+                - 500
+                - 502
+                - 503
+                - 504
+        sending_queue:
+            batch:
+                flush_timeout: 10s
+                max_size: 5000000
+                min_size: 1000000
+                partition:
+                    cache_size: 10000
+                    idle_timeout: 1m30s
+                sizer: {}
+            block_on_overflow: true
+            num_consumers: 10
+            queue_size: 10
+            sizer: {}
+        suppress_conflict_errors: false
+        telemetry:
+            include_destination_index: false
+            log_failed_docs_input: false
+            log_failed_docs_input_rate_limit: 1s
+            log_request_body: false
+            log_response_body: false
+        timeout: 1m30s
+        traces_dynamic_id:
+            enabled: false
+        traces_index: ""
+        user: ""
+        version_detection:
+            enabled: false
+    file:
+        append: false
+        compression: ""
+        compression_params: {}
+        create_directory: false
+        directory_permissions: ""
+        encoding: null
+        flush_interval: 1s
+        format: json
+        group_by:
+            enabled: false
+            max_open_files: 100
+            resource_attribute: fileexporter.path_segment
+        path: /tmp/out.json
+        rotation:
+            localtime: true
+            max_backups: 100
+            max_days: 0
+            max_megabytes: 10
+    kafka:
+        auth:
+            kerberos: null
+            sasl: null
+        brokers:
+            - localhost:9092
+        client_id: otel-collector
+        conn_idle_timeout: 1m0s
+        dial_timeout: 5s
+        include_metadata_keys: []
+        logs:
+            encoding: otlp_proto
+            message_key_from_metadata_key: ""
+            topic: otlp_logs
+            topic_from_metadata_key: ""
+        metadata:
+            full: true
+            refresh_interval: 10m0s
+            retry:
+                backoff: 250ms
+                max: 20
+        metrics:
+            encoding: otlp_proto
+            message_key_from_metadata_key: ""
+            topic: otlp_metrics
+            topic_from_metadata_key: ""
+        partition_logs_by_resource_attributes: false
+        partition_logs_by_trace_id: false
+        partition_metrics_by_resource_attributes: false
+        partition_traces_by_id: false
+        producer:
+            allow_auto_topic_creation: true
+            compression: none
+            compression_params: {}
+            flush_max_messages: 10000
+            linger: 10ms
+            max_broker_write_bytes: 104857600
+            max_inflight_requests_per_broker: 1
+            max_message_bytes: 1000000
+            required_acks: 1
+        profiles:
+            encoding: otlp_proto
+            message_key_from_metadata_key: ""
+            topic: otlp_profiles
+            topic_from_metadata_key: ""
+        protocol_version: ""
+        rack_id: rack-a
+        record_headers: []
+        record_partitioner:
+            extension: null
+            least_backup: null
+            round_robin: null
+            sticky_key:
+                hasher: sarama_compat
+        retry_on_failure:
+            enabled: true
+            initial_interval: 5s
+            max_elapsed_time: 5m0s
+            max_interval: 30s
+            multiplier: 1.5
+            randomization_factor: 0.5
+        sending_queue:
+            batch: null
+            num_consumers: 10
+            queue_size: 1000
+            sizer: {}
+        signal_header: true
+        timeout: 5s
+        tls: null
+        topic_from_attribute: ""
+        traces:
+            encoding: otlp_proto
+            message_key_from_metadata_key: ""
+            topic: otlp_spans
+            topic_from_metadata_key: ""
+        use_leader_epoch: false
+    load_balancing:
+        protocol:
+            otlp:
+                balancer_name: round_robin
+                compression: gzip
+                endpoint: placeholder:4317
+                retry_on_failure:
+                    enabled: true
+                    initial_interval: 5s
+                    max_elapsed_time: 5m0s
+                    max_interval: 30s
+                    multiplier: 1.5
+                    randomization_factor: 0.5
+                sending_queue:
+                    batch: null
+                    num_consumers: 10
+                    queue_size: 1000
+                    sizer: {}
+                timeout: 5s
+                tls:
+                    insecure: true
+                write_buffer_size: 524288
+        resolver:
+            aws_cloud_map: null
+            dns: null
+            k8s: null
+            static:
+                hostnames:
+                    - a:4317
+        retry_on_failure:
+            enabled: false
+            initial_interval: 0s
+            max_elapsed_time: 0s
+            max_interval: 0s
+            multiplier: 0
+            randomization_factor: 0
+        routing_attributes: []
+        routing_key: ""
+        sending_queue:
+            batch: null
+            num_consumers: 10
+            queue_size: 1000
+            sizer: {}
+        timeout: 5s
+    otlp_grpc:
+        balancer_name: round_robin
+        compression: gzip
+        endpoint: backend:4317
+        retry_on_failure:
+            enabled: true
+            initial_interval: 5s
+            max_elapsed_time: 5m0s
+            max_interval: 30s
+            multiplier: 1.5
+            randomization_factor: 0.5
+        sending_queue:
+            batch: null
+            num_consumers: 10
+            queue_size: 1000
+            sizer: {}
+        timeout: 5s
+        tls:
+            insecure: true
+        user_agent: me/1.0
+        write_buffer_size: 524288
+    prometheus:
+        add_metric_suffixes: true
+        const_labels: {}
+        enable_open_metrics: false
+        endpoint: 0.0.0.0:8889
+        keepalive:
+            idle_timeout: 1m0s
+        metric_expiration: 5m0s
+        namespace: ""
+        read_header_timeout: 1m0s
+        resource_constant_labels:
+            enabled: false
+            exclude_service_attributes: false
+            excluded:
+                - service.instance.id
+            included:
+                - service.*
+        resource_to_telemetry_conversion:
+            enabled: false
+            exclude_service_attributes: false
+            excluded: []
+            included: []
+        send_timestamps: false
+        sending_queue: null
+        translation_strategy: ""
+        transport: tcp
+        without_scope_info: false
+        write_timeout: 30s
+    prometheus_remote_write:
+        add_metric_suffixes: true
+        convert_explicit_histograms_to_nhcb: false
+        disable_scope_info: false
+        endpoint: http://some.url:9411/api/prom/push
+        external_labels: {}
+        force_attempt_http2: true
+        http:
+            endpoint: https://example.invalid/api/v1/write
+            force_attempt_http2: true
+            keepalive:
+                idle_conn_timeout: 1m30s
+                max_idle_conns: 100
+            timeout: 5s
+            write_buffer_size: 524288
+        include_metadata_keys: []
+        keep_classic_histograms: false
+        keepalive:
+            idle_conn_timeout: 1m30s
+            max_idle_conns: 100
+        max_batch_request_parallelism: null
+        max_batch_size_bytes: 3000000
+        namespace: ""
+        protobuf_message: prometheus.WriteRequest
+        remote_write_queue:
+            enabled: true
+            num_consumers: 5
+            queue_size: 10000
+        resource_constant_labels:
+            enabled: false
+            exclude_service_attributes: false
+            excluded: []
+            included:
+                - k8s.*
+        resource_to_telemetry_conversion:
+            enabled: false
+            exclude_service_attributes: false
+            excluded: []
+            included: []
+        retry_on_failure:
+            enabled: true
+            initial_interval: 50ms
+            max_elapsed_time: 5m0s
+            max_interval: 30s
+            multiplier: 1.5
+            randomization_factor: 0.5
+        send_metadata: false
+        target_info:
+            enabled: true
+        timeout: 5s
+        translation_strategy: ""
+        wal:
+            buffer_size: 0
+            directory: /tmp/wal
+            lag_record_frequency: 10s
+            truncate_frequency: 0s
+        write_buffer_size: 524288
+extensions:
+    basic_auth/client:
+        client_auth:
+            password: '[REDACTED]'
+            password_file: /cfg/components-v0.166.0.source.yaml
+            username: ""
+            username_file: /cfg/components-v0.166.0.source.yaml
+    bearertokenauth:
+        filename: /cfg/components-v0.166.0.source.yaml
+        header: Authorization
+        retry_on_failure:
+            enabled: true
+            interval: 1s
+            max_retries: 3
+        scheme: Bearer
+    headers_setter:
+        additional_auth: null
+        headers:
+            - action: ""
+              default_value: '[REDACTED]'
+              from_attribute: null
+              from_context: tenant
+              key: X-Tenant
+              value: null
+              value_file: null
+processors:
+    cumulative_to_delta:
+        exclude:
+            match_type: ""
+            metric_types: []
+            metrics: []
+            regexp: null
+        include:
+            match_type: ""
+            metric_types: []
+            metrics: []
+            regexp: null
+        initial_value: 1
+        max_staleness: 1h0m0s
+    filter:
+        error_mode: ignore
+        log_conditions: []
+        logs:
+            exclude: null
+            include: null
+            log_record: []
+            resource: []
+        metric_conditions: []
+        metrics:
+            datapoint: []
+            exclude: null
+            include:
+                expressions: []
+                match_type: regexp
+                metric_names:
+                    - ^a
+                regexp:
+                    cacheenabled: true
+                    cachemaxnumentries: 10
+                resource_attributes: []
+            metric: []
+            regexp: null
+            resource: []
+        profile_conditions: []
+        profiles:
+            profile: []
+            resource: []
+        spans:
+            exclude: null
+            include: null
+        trace_conditions: []
+        traces:
+            resource: []
+            span: []
+            spanevent: []
+    k8s_attributes:
+        auth_type: serviceAccount
+        context: ""
+        exclude:
+            pods:
+                - name: jaeger-agent
+                - name: jaeger-collector
+        extract:
+            annotations: []
+            labels: []
+            metadata:
+                - container.image.name
+                - container.image.tags
+                - k8s.deployment.name
+                - k8s.namespace.name
+                - k8s.node.name
+                - k8s.pod.name
+                - k8s.pod.start_time
+                - k8s.pod.uid
+            otel_annotations: false
+        filter:
+            fields: []
+            labels: []
+            namespace: ""
+            node: ""
+            node_from_env_var: ""
+        kube_api_burst: 20
+        kube_api_qps: 10
+        kubelet:
+            allow_insecure_http: false
+            enabled: false
+            endpoint: ""
+            insecure_skip_verify: false
+            poll_interval: 30s
+            request_timeout: 10s
+        passthrough: false
+        pod_association: []
+        pod_delete_grace_period: 2m0s
+        wait_for_metadata: false
+        wait_for_metadata_timeout: 10s
+        watch_sync_period: 5m0s
+    redaction:
+        allow_all_keys: true
+        allowed_keys: []
+        allowed_values: []
+        blocked_key_patterns: []
+        blocked_values: []
+        db_sanitizer:
+            es:
+                attributes: []
+                enabled: false
+            memcached:
+                attributes: []
+                enabled: false
+            mongo:
+                attributes: []
+                enabled: false
+            opensearch:
+                attributes: []
+                enabled: false
+            redis:
+                attributes: []
+                enabled: false
+            sanitize_span_name: null
+            sql:
+                attributes: []
+                enabled: false
+            valkey:
+                attributes: []
+                enabled: false
+        hash_function: ""
+        hmac_key: '[REDACTED]'
+        ignored_key_patterns: []
+        ignored_keys: []
+        masking_string: '[MASKED]'
+        redact_all_types: false
+        summary: ""
+        url_sanitizer:
+            attributes: []
+            enabled: false
+            sanitize_span_name: null
+    span:
+        exclude: null
+        include:
+            attributes: []
+            libraries: []
+            log_bodies: []
+            log_severity_number: null
+            log_severity_texts: []
+            match_type: strict
+            metric_names: []
+            regexp: null
+            resources: []
+            services:
+                - svc
+            span_kinds: []
+            span_names: []
+        name:
+            from_attributes:
+                - a
+            separator: ""
+            to_attributes: null
+        status: null
+    tail_sampling:
+        block_on_overflow: false
+        decision_cache:
+            non_sampled_cache_size: 0
+            sampled_cache_size: 0
+        decision_wait: 30s
+        decision_wait_after_root_received: 0s
+        drop_pending_traces_on_shutdown: false
+        expected_new_traces_per_sec: 0
+        maximum_trace_size_bytes: 0
+        num_shards: 4
+        num_traces: 50000
+        policies:
+            - and:
+                and_sub_policy: []
+              composite:
+                composite_sub_policy: []
+                max_total_spans_per_second: 0
+                policy_order: []
+                rate_allocation: []
+              drop:
+                drop_sub_policy: []
+              not:
+                not_sub_policy: {}
+        sample_on_first_match: false
+        sampling_strategy: trace-complete
+        tail_storage: null
+    transform/flat:
+        error_mode: ignore
+        flatten:
+            log: false
+        log_statements: []
+        metric_statements: []
+        profile_statements: []
+        trace_statements:
+            - conditions: []
+              context: ""
+              error_mode: ""
+              shared_cache: false
+              statements:
+                - set(span.name, "x")
+    transform/groups:
+        error_mode: ignore
+        flatten:
+            log: false
+        log_statements: []
+        metric_statements:
+            - conditions:
+                - attributes["a"] == "b"
+              context: datapoint
+              error_mode: ""
+              shared_cache: true
+              statements:
+                - set(attributes["c"], "d")
+        profile_statements: []
+        trace_statements: []
+receivers:
+    docker_stats:
+        api_version: "1.44"
+        collection_interval: 10s
+        container_labels_to_metric_labels: {}
+        container_labels_to_resource_attributes:
+            - regexp: ^app\..*
+              strict: ""
+        endpoint: unix:///var/run/docker.sock
+        env_vars_to_metric_labels: {}
+        excluded_images: []
+        initial_delay: 1s
+        metrics:
+            container.blockio.io_merged_recursive:
+                aggregation_strategy: sum
+                attributes:
+                    - device_major
+                    - device_minor
+                    - operation
+                enabled: false
+            container.blockio.io_queued_recursive:
+                aggregation_strategy: sum
+                attributes:
+                    - device_major
+                    - device_minor
+                    - operation
+                enabled: false
+            container.blockio.io_service_bytes_recursive:
+                aggregation_strategy: sum
+                attributes:
+                    - device_major
+                    - device_minor
+                    - operation
+                enabled: true
+            container.blockio.io_service_time_recursive:
+                aggregation_strategy: sum
+                attributes:
+                    - device_major
+                    - device_minor
+                    - operation
+                enabled: false
+            container.blockio.io_serviced_recursive:
+                aggregation_strategy: sum
+                attributes:
+                    - device_major
+                    - device_minor
+                    - operation
+                enabled: false
+            container.blockio.io_time_recursive:
+                aggregation_strategy: sum
+                attributes:
+                    - device_major
+                    - device_minor
+                    - operation
+                enabled: false
+            container.blockio.io_wait_time_recursive:
+                aggregation_strategy: sum
+                attributes:
+                    - device_major
+                    - device_minor
+                    - operation
+                enabled: false
+            container.blockio.sectors_recursive:
+                aggregation_strategy: sum
+                attributes:
+                    - device_major
+                    - device_minor
+                    - operation
+                enabled: false
+            container.cpu.limit:
+                enabled: false
+            container.cpu.logical.count:
+                enabled: false
+            container.cpu.shares:
+                enabled: false
+            container.cpu.throttling_data.periods:
+                enabled: false
+            container.cpu.throttling_data.throttled_periods:
+                enabled: false
+            container.cpu.throttling_data.throttled_time:
+                enabled: false
+            container.cpu.usage.kernelmode:
+                enabled: true
+            container.cpu.usage.percpu:
+                aggregation_strategy: sum
+                attributes:
+                    - core
+                enabled: false
+            container.cpu.usage.system:
+                enabled: false
+            container.cpu.usage.total:
+                enabled: true
+            container.cpu.usage.usermode:
+                enabled: true
+            container.cpu.utilization:
+                enabled: true
+            container.memory.active_anon:
+                enabled: false
+            container.memory.active_file:
+                enabled: false
+            container.memory.anon:
+                enabled: false
+            container.memory.cache:
+                enabled: false
+            container.memory.dirty:
+                enabled: false
+            container.memory.fails:
+                enabled: false
+            container.memory.file:
+                enabled: true
+            container.memory.hierarchical_memory_limit:
+                enabled: false
+            container.memory.hierarchical_memsw_limit:
+                enabled: false
+            container.memory.inactive_anon:
+                enabled: false
+            container.memory.inactive_file:
+                enabled: false
+            container.memory.mapped_file:
+                enabled: false
+            container.memory.percent:
+                enabled: true
+            container.memory.pgfault:
+                enabled: false
+            container.memory.pgmajfault:
+                enabled: false
+            container.memory.pgpgin:
+                enabled: false
+            container.memory.pgpgout:
+                enabled: false
+            container.memory.rss:
+                enabled: false
+            container.memory.rss_huge:
+                enabled: false
+            container.memory.total_active_anon:
+                enabled: false
+            container.memory.total_active_file:
+                enabled: false
+            container.memory.total_cache:
+                enabled: true
+            container.memory.total_dirty:
+                enabled: false
+            container.memory.total_inactive_anon:
+                enabled: false
+            container.memory.total_inactive_file:
+                enabled: false
+            container.memory.total_mapped_file:
+                enabled: false
+            container.memory.total_pgfault:
+                enabled: false
+            container.memory.total_pgmajfault:
+                enabled: false
+            container.memory.total_pgpgin:
+                enabled: false
+            container.memory.total_pgpgout:
+                enabled: false
+            container.memory.total_rss:
+                enabled: false
+            container.memory.total_rss_huge:
+                enabled: false
+            container.memory.total_unevictable:
+                enabled: false
+            container.memory.total_writeback:
+                enabled: false
+            container.memory.unevictable:
+                enabled: false
+            container.memory.usage.limit:
+                enabled: true
+            container.memory.usage.max:
+                enabled: false
+            container.memory.usage.total:
+                enabled: true
+            container.memory.writeback:
+                enabled: false
+            container.network.io.usage.rx_bytes:
+                aggregation_strategy: sum
+                attributes:
+                    - interface
+                enabled: true
+            container.network.io.usage.rx_dropped:
+                aggregation_strategy: sum
+                attributes:
+                    - interface
+                enabled: true
+            container.network.io.usage.rx_errors:
+                aggregation_strategy: sum
+                attributes:
+                    - interface
+                enabled: false
+            container.network.io.usage.rx_packets:
+                aggregation_strategy: sum
+                attributes:
+                    - interface
+                enabled: false
+            container.network.io.usage.tx_bytes:
+                aggregation_strategy: sum
+                attributes:
+                    - interface
+                enabled: true
+            container.network.io.usage.tx_dropped:
+                aggregation_strategy: sum
+                attributes:
+                    - interface
+                enabled: true
+            container.network.io.usage.tx_errors:
+                aggregation_strategy: sum
+                attributes:
+                    - interface
+                enabled: false
+            container.network.io.usage.tx_packets:
+                aggregation_strategy: sum
+                attributes:
+                    - interface
+                enabled: false
+            container.pids.count:
+                enabled: false
+            container.pids.limit:
+                enabled: false
+            container.restarts:
+                enabled: false
+            container.state.health.status:
+                aggregation_strategy: sum
+                attributes:
+                    - container.state.health.state
+                enabled: false
+            container.state.status:
+                aggregation_strategy: sum
+                attributes:
+                    - container.state.status
+                enabled: false
+            container.uptime:
+                enabled: false
+        resource_attributes:
+            container.command_line:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            container.hostname:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            container.id:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            container.image.id:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            container.image.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            container.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            container.runtime:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+        stream_stats: false
+        timeout: 5s
+    file_log:
+        attributes:
+            source: file
+        encoding: utf-8
+        exclude_older_than: 24h0m0s
+        fingerprint_size: 1000
+        force_flush_period: 500ms
+        header:
+            metadata_operators:
+                - builder:
+                    body: null
+                    cache:
+                        size: 0
+                    id: regex_parser
+                    if: ""
+                    on_error: send
+                    output: []
+                    parse_from:
+                        fieldinterface:
+                            keys: []
+                    parse_to:
+                        field:
+                            fieldinterface:
+                                keys: []
+                    regex: ^# (?P<k>.*)
+                    type: regex_parser
+            pattern: ^#
+        id: file_input
+        include:
+            - /var/log/*.log
+        include_file_name: true
+        initial_buffer_size: 16384
+        max_concurrent_files: 16
+        max_log_size: 1048576
+        max_log_size_behavior: split
+        multiline:
+            line_end_pattern: ""
+            line_start_pattern: ^\d{4}
+            omit_pattern: false
+        on_truncate: ignore
+        operators: []
+        output: []
+        poll_interval: 500ms
+        resource:
+            host: x
+        retry_on_failure:
+            enabled: true
+            initial_interval: 1s
+            max_elapsed_time: 5m0s
+            max_interval: 30s
+        start_at: end
+        storage: file_storage
+        type: file_input
+    file_stats:
+        collection_interval: 1m0s
+        include: /var/log/*.log
+        initial_delay: 1s
+        metrics:
+            file.atime:
+                enabled: false
+            file.count:
+                aggregation_strategy: avg
+                attributes: []
+                enabled: false
+            file.ctime:
+                aggregation_strategy: sum
+                attributes:
+                    - file.permissions
+                enabled: false
+            file.mtime:
+                enabled: true
+            file.size:
+                enabled: true
+        resource_attributes:
+            file.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            file.path:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+        timeout: 0s
+    http_check:
+        collection_interval: 1m0s
+        initial_delay: 1s
+        metrics:
+            httpcheck.client.connection.duration:
+                aggregation_strategy: avg
+                attributes:
+                    - http.url
+                    - network.transport
+                enabled: false
+            httpcheck.client.request.duration:
+                aggregation_strategy: avg
+                attributes:
+                    - http.url
+                enabled: false
+            httpcheck.dns.lookup.duration:
+                aggregation_strategy: avg
+                attributes:
+                    - http.url
+                enabled: false
+            httpcheck.duration:
+                aggregation_strategy: avg
+                attributes:
+                    - http.url
+                enabled: true
+            httpcheck.error:
+                aggregation_strategy: sum
+                attributes:
+                    - http.url
+                    - error.message
+                enabled: true
+            httpcheck.response.duration:
+                aggregation_strategy: avg
+                attributes:
+                    - http.url
+                enabled: false
+            httpcheck.response.size:
+                aggregation_strategy: avg
+                attributes:
+                    - http.url
+                enabled: false
+            httpcheck.status:
+                aggregation_strategy: sum
+                attributes:
+                    - http.url
+                    - http.status_code
+                    - http.method
+                    - http.status_class
+                enabled: true
+            httpcheck.tls.cert_remaining:
+                aggregation_strategy: avg
+                attributes:
+                    - http.url
+                    - http.tls.issuer
+                    - http.tls.cn
+                    - http.tls.san
+                enabled: false
+            httpcheck.tls.handshake.duration:
+                aggregation_strategy: avg
+                attributes:
+                    - http.url
+                enabled: false
+            httpcheck.validation.failed:
+                aggregation_strategy: sum
+                attributes:
+                    - http.url
+                    - validation.type
+                enabled: false
+            httpcheck.validation.passed:
+                aggregation_strategy: sum
+                attributes:
+                    - http.url
+                    - validation.type
+                enabled: false
+        targets:
+            - auto_content_type: false
+              body: ""
+              endpoint: https://example.invalid
+              endpoints: []
+              force_attempt_http2: true
+              headers:
+                - name: X-A
+                  value: '[REDACTED]'
+              keepalive:
+                idle_conn_timeout: 1m30s
+                max_idle_conns: 100
+              method: GET
+              timeout: 5s
+              tls:
+                insecure_skip_verify: true
+              validations:
+                - contains: ok
+                  equals: ""
+                  json_path: ""
+                  max_size: null
+                  min_size: null
+                  not_contains: ""
+                  regex: ""
+        timeout: 0s
+    jaeger:
+        protocols:
+            grpc:
+                endpoint: 0.0.0.0:14250
+                include_metadata: true
+                keepalive:
+                    server_parameters:
+                        max_connection_idle: 11s
+                max_recv_msg_size_mib: 8
+                transport: tcp
+            thrift_binary: null
+            thrift_compact:
+                endpoint: 0.0.0.0:6831
+                max_packet_size: 65000
+                queue_size: 1000
+                socket_buffer_size: 0
+                workers: 4
+            thrift_http:
+                endpoint: 0.0.0.0:14268
+                keepalive:
+                    idle_timeout: 1m0s
+                max_request_body_size: 1000000
+                read_header_timeout: 1m0s
+                read_timeout: 10s
+                transport: tcp
+                write_timeout: 30s
+        remote_sampling: null
+    k8s_cluster:
+        allocatable_types_to_report: []
+        auth_type: serviceAccount
+        collect_all_init_container_metrics: false
+        collect_ephemeral_container_metrics: false
+        collect_sidecar_container_metrics: true
+        collection_interval: 10s
+        context: ""
+        distribution: kubernetes
+        k8s_leader_elector: null
+        kube_api_burst: 10
+        kube_api_qps: 5
+        metadata_collection_interval: 5m0s
+        metadata_exporters: []
+        metrics:
+            k8s.container.cpu_limit:
+                enabled: true
+            k8s.container.cpu_request:
+                enabled: true
+            k8s.container.ephemeralstorage_limit:
+                enabled: true
+            k8s.container.ephemeralstorage_request:
+                enabled: true
+            k8s.container.memory_limit:
+                enabled: true
+            k8s.container.memory_request:
+                enabled: true
+            k8s.container.ready:
+                enabled: true
+            k8s.container.restarts:
+                enabled: true
+            k8s.container.status.reason:
+                enabled: false
+            k8s.container.status.state:
+                enabled: false
+            k8s.container.storage_limit:
+                enabled: true
+            k8s.container.storage_request:
+                enabled: true
+            k8s.cronjob.active_jobs:
+                enabled: true
+            k8s.daemonset.current_scheduled_nodes:
+                enabled: true
+            k8s.daemonset.desired_scheduled_nodes:
+                enabled: true
+            k8s.daemonset.misscheduled_nodes:
+                enabled: true
+            k8s.daemonset.ready_nodes:
+                enabled: true
+            k8s.deployment.available:
+                enabled: true
+            k8s.deployment.desired:
+                enabled: true
+            k8s.hpa.current_replicas:
+                enabled: true
+            k8s.hpa.desired_replicas:
+                enabled: true
+            k8s.hpa.max_replicas:
+                enabled: true
+            k8s.hpa.min_replicas:
+                enabled: true
+            k8s.job.active_pods:
+                enabled: true
+            k8s.job.desired_successful_pods:
+                enabled: true
+            k8s.job.failed_pods:
+                enabled: true
+            k8s.job.max_parallel_pods:
+                enabled: true
+            k8s.job.successful_pods:
+                enabled: true
+            k8s.namespace.phase:
+                enabled: true
+            k8s.node.condition:
+                enabled: false
+            k8s.persistentvolume.status.phase:
+                enabled: false
+            k8s.persistentvolume.storage.capacity:
+                enabled: false
+            k8s.persistentvolumeclaim.status.phase:
+                enabled: false
+            k8s.persistentvolumeclaim.storage.capacity:
+                enabled: false
+            k8s.persistentvolumeclaim.storage.request:
+                enabled: false
+            k8s.pod.phase:
+                enabled: true
+            k8s.pod.status_reason:
+                enabled: false
+            k8s.replicaset.available:
+                enabled: true
+            k8s.replicaset.desired:
+                enabled: true
+            k8s.replication_controller.available:
+                enabled: true
+            k8s.replication_controller.desired:
+                enabled: true
+            k8s.resource_quota.hard_limit:
+                enabled: true
+            k8s.resource_quota.used:
+                enabled: true
+            k8s.service.endpoint.count:
+                aggregation_strategy: avg
+                attributes:
+                    - k8s.service.endpoint.address_type
+                    - k8s.service.endpoint.condition
+                    - k8s.service.endpoint.zone
+                enabled: false
+            k8s.service.load_balancer.ingress.count:
+                enabled: false
+            k8s.statefulset.current_pods:
+                enabled: true
+            k8s.statefulset.desired_pods:
+                enabled: true
+            k8s.statefulset.pod.available:
+                enabled: false
+            k8s.statefulset.ready_pods:
+                enabled: true
+            k8s.statefulset.updated_pods:
+                enabled: true
+            openshift.appliedclusterquota.limit:
+                aggregation_strategy: avg
+                attributes:
+                    - k8s.namespace.name
+                    - resource
+                enabled: true
+            openshift.appliedclusterquota.used:
+                aggregation_strategy: avg
+                attributes:
+                    - k8s.namespace.name
+                    - resource
+                enabled: true
+            openshift.clusterquota.limit:
+                enabled: true
+            openshift.clusterquota.used:
+                enabled: true
+        namespace: ""
+        namespaces: []
+        node_conditions_to_report:
+            - Ready
+        resource_attributes:
+            container.id:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            container.image.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            container.image.tag:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            container.runtime:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            container.runtime.version:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            k8s.container.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.container.status.last_terminated_reason:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            k8s.cronjob.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.cronjob.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.daemonset.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.daemonset.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.deployment.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.deployment.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.hpa.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.hpa.scaletargetref.apiversion:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            k8s.hpa.scaletargetref.kind:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            k8s.hpa.scaletargetref.name:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            k8s.hpa.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.job.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.job.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.kubelet.version:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            k8s.namespace.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.namespace.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.node.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.node.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.persistentvolume.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.persistentvolume.reclaim_policy:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            k8s.persistentvolume.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.persistentvolumeclaim.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.persistentvolumeclaim.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.pod.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.pod.qos_class:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            k8s.pod.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.replicaset.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.replicaset.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.replicationcontroller.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.replicationcontroller.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.resourcequota.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.resourcequota.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.service.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.service.publish_not_ready_addresses:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            k8s.service.traffic_distribution:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            k8s.service.type:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.service.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.statefulset.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.statefulset.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.storageclass.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            openshift.clusterquota.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            openshift.clusterquota.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            os.description:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+            os.type:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+    kafka:
+        auth:
+            kerberos: null
+            sasl: null
+        autocommit:
+            enable: true
+            interval: 1s
+        brokers:
+            - localhost:9092
+        client_id: otel-collector
+        conn_idle_timeout: 1m0s
+        dial_timeout: 5s
+        error_backoff:
+            enabled: false
+            initial_interval: 0s
+            max_elapsed_time: 0s
+            max_interval: 0s
+            multiplier: 0
+            randomization_factor: 0
+        group_id: otel-collector
+        group_rebalance_strategies:
+            - cooperative-sticky
+        header_extraction:
+            extract_headers: false
+            headers: []
+        heartbeat_interval: 3s
+        initial_offset: latest
+        logs:
+            encoding: otlp_proto
+            exclude_topics: []
+            topics:
+                - otlp_logs
+        max_decompress_batch_bytes: 1073741824
+        max_fetch_size: 1048576
+        max_fetch_wait: 250ms
+        max_partition_fetch_size: 1048576
+        message_marking:
+            after: false
+            on_error: false
+            on_permanent_error: false
+        metadata:
+            full: true
+            refresh_interval: 10m0s
+            retry:
+                backoff: 250ms
+                max: 20
+        metrics:
+            encoding: otlp_proto
+            exclude_topics: []
+            topics:
+                - otlp_metrics
+        min_fetch_size: 1
+        partition_processing:
+            independent: false
+            max_in_flight:
+                bytes: 0
+                records: 1
+                window: per_fetch
+            max_prefetch:
+                batches: 1
+                bytes: 0
+        profiles:
+            encoding: otlp_proto
+            exclude_topics: []
+            topics:
+                - otlp_profiles
+        protocol_version: ""
+        rack_id: rack-a
+        session_timeout: 10s
+        telemetry:
+            metrics:
+                kafka_receiver_records_delay:
+                    enabled: false
+        tls: null
+        traces:
+            encoding: otlp_proto
+            exclude_topics: []
+            topics:
+                - otlp_spans
+        use_leader_epoch: false
+    kubelet_stats:
+        auth_type: serviceAccount
+        collect_all_network_interfaces:
+            node: false
+            pod: false
+        collection_interval: 10s
+        context: ""
+        endpoint: https://node:10250
+        extra_metadata_labels:
+            - container.id
+        initial_delay: 1s
+        insecure_skip_verify: true
+        k8s_api_config: null
+        kube_api_burst: 20
+        kube_api_qps: 10.5
+        metric_groups:
+            - container
+            - pod
+            - node
+        metrics:
+            container.cpu.time:
+                enabled: true
+            container.cpu.usage:
+                enabled: true
+            container.filesystem.available:
+                enabled: true
+            container.filesystem.capacity:
+                enabled: true
+            container.filesystem.usage:
+                enabled: true
+            container.memory.available:
+                enabled: true
+            container.memory.available@v1:
+                enabled: false
+            container.memory.major_page_faults:
+                enabled: true
+            container.memory.page_faults:
+                enabled: true
+            container.memory.rss:
+                enabled: true
+            container.memory.rss@v1:
+                enabled: false
+            container.memory.usage:
+                enabled: true
+            container.memory.usage@v1:
+                enabled: false
+            container.memory.working_set:
+                enabled: true
+            container.memory.working_set@v1:
+                enabled: false
+            container.uptime:
+                enabled: false
+            k8s.container.cpu.node.utilization:
+                enabled: false
+            k8s.container.cpu_limit_utilization:
+                enabled: false
+            k8s.container.cpu_request_utilization:
+                enabled: false
+            k8s.container.ephemeral_storage.usage:
+                aggregation_strategy: sum
+                attributes:
+                    - fs.type
+                enabled: false
+            k8s.container.memory.node.utilization:
+                enabled: false
+            k8s.container.memory_limit_utilization:
+                enabled: false
+            k8s.container.memory_request_utilization:
+                enabled: false
+            k8s.node.cpu.time:
+                enabled: true
+            k8s.node.cpu.usage:
+                enabled: true
+            k8s.node.filesystem.available:
+                enabled: true
+            k8s.node.filesystem.capacity:
+                enabled: true
+            k8s.node.filesystem.inode.count:
+                enabled: false
+            k8s.node.filesystem.inode.free:
+                enabled: false
+            k8s.node.filesystem.usage:
+                enabled: true
+            k8s.node.memory.available:
+                enabled: true
+            k8s.node.memory.major_page_faults:
+                enabled: true
+            k8s.node.memory.page_faults:
+                enabled: true
+            k8s.node.memory.rss:
+                enabled: true
+            k8s.node.memory.usage:
+                enabled: true
+            k8s.node.memory.working_set:
+                enabled: true
+            k8s.node.network.errors:
+                aggregation_strategy: sum
+                attributes:
+                    - interface
+                    - direction
+                enabled: true
+            k8s.node.network.io:
+                aggregation_strategy: sum
+                attributes:
+                    - interface
+                    - direction
+                enabled: true
+            k8s.node.pid.limit:
+                enabled: false
+            k8s.node.pid.usage:
+                enabled: false
+            k8s.node.system_container.cpu.time:
+                enabled: false
+            k8s.node.system_container.cpu.usage:
+                enabled: false
+            k8s.node.system_container.memory.usage:
+                enabled: false
+            k8s.node.system_container.memory.working_set:
+                enabled: false
+            k8s.node.uptime:
+                enabled: false
+            k8s.pod.cpu.node.utilization:
+                enabled: false
+            k8s.pod.cpu.time:
+                enabled: true
+            k8s.pod.cpu.usage:
+                enabled: true
+            k8s.pod.cpu_limit_utilization:
+                enabled: false
+            k8s.pod.cpu_request_utilization:
+                enabled: false
+            k8s.pod.filesystem.available:
+                enabled: true
+            k8s.pod.filesystem.capacity:
+                enabled: true
+            k8s.pod.filesystem.usage:
+                enabled: true
+            k8s.pod.memory.available:
+                enabled: true
+            k8s.pod.memory.major_page_faults:
+                enabled: true
+            k8s.pod.memory.node.utilization:
+                enabled: false
+            k8s.pod.memory.page_faults:
+                enabled: true
+            k8s.pod.memory.rss:
+                enabled: true
+            k8s.pod.memory.usage:
+                enabled: true
+            k8s.pod.memory.working_set:
+                enabled: true
+            k8s.pod.memory_limit_utilization:
+                enabled: false
+            k8s.pod.memory_request_utilization:
+                enabled: false
+            k8s.pod.network.errors:
+                aggregation_strategy: sum
+                attributes:
+                    - interface
+                    - direction
+                enabled: true
+            k8s.pod.network.io:
+                aggregation_strategy: sum
+                attributes:
+                    - interface
+                    - direction
+                enabled: true
+            k8s.pod.uptime:
+                enabled: false
+            k8s.pod.volume.usage:
+                enabled: false
+            k8s.volume.available:
+                enabled: true
+            k8s.volume.capacity:
+                enabled: true
+            k8s.volume.inodes:
+                enabled: true
+            k8s.volume.inodes.free:
+                enabled: true
+            k8s.volume.inodes.used:
+                enabled: true
+        node: ""
+        resource_attributes:
+            container.id:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.container.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.namespace.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.node.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.node.system_container.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.persistentvolumeclaim.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.pod.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.pod.uid:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.volume.name:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            k8s.volume.type:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+        timeout: 0s
+    postgresql:
+        collection_interval: 10s
+        connect_database: postgres
+        databases: []
+        endpoint: localhost:5432
+        events:
+            db.server.query_plan:
+                enabled: false
+            db.server.query_sample:
+                enabled: false
+            db.server.top_query:
+                enabled: false
+        exclude_databases: []
+        initial_delay: 1s
+        metrics:
+            postgresql.backends:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: true
+            postgresql.bgwriter.buffers.allocated:
+                enabled: true
+            postgresql.bgwriter.buffers.writes:
+                aggregation_strategy: sum
+                attributes:
+                    - source
+                enabled: true
+            postgresql.bgwriter.checkpoint.count:
+                aggregation_strategy: sum
+                attributes:
+                    - type
+                enabled: true
+            postgresql.bgwriter.duration:
+                aggregation_strategy: sum
+                attributes:
+                    - type
+                enabled: true
+            postgresql.bgwriter.maxwritten:
+                enabled: true
+            postgresql.blks_hit:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.blks_read:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.blocks_read:
+                aggregation_strategy: sum
+                attributes:
+                    - source
+                    - db.namespace
+                    - db.collection.name
+                enabled: true
+            postgresql.commits:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: true
+            postgresql.connection.max:
+                enabled: true
+            postgresql.database.count:
+                enabled: true
+            postgresql.database.locks:
+                aggregation_strategy: avg
+                attributes:
+                    - relation
+                    - mode
+                    - lock_type
+                    - db.namespace
+                enabled: false
+            postgresql.db_size:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: true
+            postgresql.deadlocks:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.function.calls:
+                aggregation_strategy: sum
+                attributes:
+                    - function
+                    - db.namespace
+                enabled: false
+            postgresql.index.scans:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                    - db.collection.name
+                    - postgresql.index.name
+                enabled: true
+            postgresql.index.size:
+                aggregation_strategy: avg
+                attributes:
+                    - db.namespace
+                    - db.collection.name
+                    - postgresql.index.name
+                enabled: true
+            postgresql.operations:
+                aggregation_strategy: sum
+                attributes:
+                    - operation
+                    - db.namespace
+                    - db.collection.name
+                enabled: true
+            postgresql.query.conflicts:
+                aggregation_strategy: sum
+                attributes:
+                    - postgresql.conflict.type
+                    - db.namespace
+                enabled: false
+            postgresql.query.execution.time:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.replication.data_delay:
+                aggregation_strategy: avg
+                attributes:
+                    - replication_client
+                enabled: true
+            postgresql.rollbacks:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: true
+            postgresql.rows:
+                aggregation_strategy: sum
+                attributes:
+                    - state
+                    - db.namespace
+                    - db.collection.name
+                enabled: true
+            postgresql.sequential_scans:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                    - db.collection.name
+                enabled: false
+            postgresql.table.count:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: true
+            postgresql.table.size:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                    - db.collection.name
+                enabled: true
+            postgresql.table.vacuum.count:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                    - db.collection.name
+                enabled: true
+            postgresql.temp.io:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.temp_files:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.tup_deleted:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.tup_fetched:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.tup_inserted:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.tup_returned:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.tup_updated:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.vector.insert.duration:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.vector.insert.rows:
+                aggregation_strategy: sum
+                attributes:
+                    - db.namespace
+                enabled: false
+            postgresql.vector.search.calls:
+                aggregation_strategy: sum
+                attributes:
+                    - postgresql.distance.function.name
+                    - db.namespace
+                enabled: false
+            postgresql.vector.search.duration:
+                aggregation_strategy: sum
+                attributes:
+                    - postgresql.distance.function.name
+                    - db.namespace
+                enabled: false
+            postgresql.vector.search.rows_returned:
+                aggregation_strategy: sum
+                attributes:
+                    - postgresql.distance.function.name
+                    - db.namespace
+                enabled: false
+            postgresql.wal.age:
+                enabled: true
+            postgresql.wal.delay:
+                aggregation_strategy: avg
+                attributes:
+                    - operation
+                    - replication_client
+                enabled: false
+            postgresql.wal.lag:
+                aggregation_strategy: avg
+                attributes:
+                    - operation
+                    - replication_client
+                enabled: true
+        password: '[REDACTED]'
+        query_sample_collection:
+            max_rows_per_query: 1000
+        resource_attributes:
+            db.system.version:
+                enabled: false
+                events_exclude: []
+                events_include: []
+                metrics_exclude: []
+                metrics_include: []
+                override_value: null
+            postgresql.database.name:
+                enabled: true
+                events_exclude: []
+                events_include: []
+                metrics_exclude: []
+                metrics_include: []
+                override_value: null
+            postgresql.index.name:
+                enabled: true
+                events_exclude: []
+                events_include: []
+                metrics_exclude: []
+                metrics_include: []
+                override_value: null
+            postgresql.schema.name:
+                enabled: true
+                events_exclude: []
+                events_include: []
+                metrics_exclude: []
+                metrics_include: []
+                override_value: null
+            postgresql.table.name:
+                enabled: true
+                events_exclude: []
+                events_include: []
+                metrics_exclude: []
+                metrics_include: []
+                override_value: null
+            server.address:
+                enabled: true
+                events_exclude: []
+                events_include: []
+                metrics_exclude: []
+                metrics_include: []
+                override_value: null
+            server.port:
+                enabled: true
+                events_exclude: []
+                events_include: []
+                metrics_exclude: []
+                metrics_include: []
+                override_value: null
+            service.instance.id:
+                enabled: true
+                events_exclude: []
+                events_include: []
+                metrics_exclude: []
+                metrics_include: []
+                override_value: null
+            service.name:
+                enabled: false
+                events_exclude: []
+                events_include: []
+                metrics_exclude: []
+                metrics_include: []
+                override_value: null
+            service.namespace:
+                enabled: false
+                events_exclude: []
+                events_include: []
+                metrics_exclude: []
+                metrics_include: []
+                override_value: null
+        timeout: 1m0s
+        tls:
+            insecure_skip_verify: true
+        top_query_collection:
+            collection_interval: 1m0s
+            max_explain_each_interval: 1000
+            max_rows_per_query: 1000
+            query_plan_cache_size: 1000
+            query_plan_cache_ttl: 1h0m0s
+            top_n_query: 200
+        transport: tcp
+        username: u
+    redis:
+        collection_interval: 10s
+        endpoint: localhost:6379
+        initial_delay: 1s
+        metrics:
+            redis.clients.blocked:
+                enabled: true
+            redis.clients.connected:
+                enabled: true
+            redis.clients.max_input_buffer:
+                enabled: true
+            redis.clients.max_output_buffer:
+                enabled: true
+            redis.cluster.cluster_enabled:
+                enabled: false
+            redis.cluster.known_nodes:
+                enabled: false
+            redis.cluster.links_buffer_limit_exceeded.count:
+                enabled: false
+            redis.cluster.node.count:
+                enabled: false
+            redis.cluster.node.uptime:
+                enabled: false
+            redis.cluster.slots_assigned:
+                enabled: false
+            redis.cluster.slots_fail:
+                enabled: false
+            redis.cluster.slots_ok:
+                enabled: false
+            redis.cluster.slots_pfail:
+                enabled: false
+            redis.cluster.state:
+                aggregation_strategy: avg
+                attributes:
+                    - cluster_state
+                enabled: false
+            redis.cluster.stats_messages_received:
+                enabled: false
+            redis.cluster.stats_messages_sent:
+                enabled: false
+            redis.cluster.uptime:
+                enabled: false
+            redis.cmd.calls:
+                aggregation_strategy: sum
+                attributes:
+                    - cmd
+                enabled: false
+            redis.cmd.latency:
+                aggregation_strategy: avg
+                attributes:
+                    - cmd
+                    - percentile
+                enabled: false
+            redis.cmd.usec:
+                aggregation_strategy: sum
+                attributes:
+                    - cmd
+                enabled: false
+            redis.commands:
+                enabled: true
+            redis.commands.processed:
+                enabled: true
+            redis.connections.received:
+                enabled: true
+            redis.connections.rejected:
+                enabled: true
+            redis.cpu.time:
+                aggregation_strategy: sum
+                attributes:
+                    - state
+                enabled: true
+            redis.db.avg_ttl:
+                aggregation_strategy: avg
+                attributes:
+                    - db
+                enabled: true
+            redis.db.expires:
+                aggregation_strategy: avg
+                attributes:
+                    - db
+                enabled: true
+            redis.db.keys:
+                aggregation_strategy: avg
+                attributes:
+                    - db
+                enabled: true
+            redis.keys.evicted:
+                enabled: true
+            redis.keys.expired:
+                enabled: true
+            redis.keyspace.hits:
+                enabled: true
+            redis.keyspace.misses:
+                enabled: true
+            redis.latest_fork:
+                enabled: true
+            redis.maxmemory:
+                enabled: false
+            redis.memory.fragmentation_ratio:
+                enabled: true
+            redis.memory.lua:
+                enabled: true
+            redis.memory.peak:
+                enabled: true
+            redis.memory.rss:
+                enabled: true
+            redis.memory.used:
+                enabled: true
+            redis.memory.used_memory_overhead:
+                enabled: false
+            redis.memory.used_memory_startup:
+                enabled: false
+            redis.mode:
+                aggregation_strategy: avg
+                attributes:
+                    - mode
+                enabled: false
+            redis.net.input:
+                enabled: true
+            redis.net.output:
+                enabled: true
+            redis.pubsub.channel.status:
+                aggregation_strategy: sum
+                attributes:
+                    - redis.pubsub.channel.state
+                enabled: false
+            redis.pubsub.connection.count:
+                enabled: false
+            redis.pubsub.pattern.status:
+                aggregation_strategy: sum
+                attributes:
+                    - redis.pubsub.pattern.state
+                enabled: false
+            redis.rdb.changes_since_last_save:
+                enabled: true
+            redis.replication.backlog_first_byte_offset:
+                enabled: true
+            redis.replication.offset:
+                enabled: true
+            redis.replication.replica_offset:
+                enabled: false
+            redis.role:
+                aggregation_strategy: sum
+                attributes:
+                    - role
+                enabled: false
+            redis.sentinel.masters:
+                enabled: false
+            redis.sentinel.running_scripts:
+                enabled: false
+            redis.sentinel.scripts_queue_length:
+                enabled: false
+            redis.sentinel.simulate_failure_flags:
+                enabled: false
+            redis.sentinel.tilt_since_seconds:
+                enabled: false
+            redis.sentinel.total_tilt:
+                enabled: false
+            redis.slaves.connected:
+                enabled: true
+            redis.tracking_total_keys:
+                enabled: false
+            redis.uptime:
+                enabled: true
+        password: '[REDACTED]'
+        resource_attributes:
+            redis.version:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            server.address:
+                enabled: true
+                metrics_exclude: []
+                metrics_include: []
+            server.port:
+                enabled: false
+                metrics_exclude: []
+                metrics_include: []
+        timeout: 0s
+        tls:
+            insecure: true
+        transport: tcp
+        username: ""
+    syslog:
+        attributes: {}
+        id: syslog_input
+        max_octets: 8192
+        on_error: send
+        operators: []
+        output: []
+        protocol: rfc5424
+        resource: {}
+        retry_on_failure:
+            enabled: false
+            initial_interval: 1s
+            max_elapsed_time: 5m0s
+            max_interval: 30s
+        storage: null
+        tcp:
+            encoding: utf-8
+            listen_address: 0.0.0.0:54526
+            max_log_size: 2097152
+            tls:
+                cert_file: /cfg/components-v0.166.0.source.yaml
+                key_file: /cfg/components-v0.166.0.source.yaml
+        type: syslog_input
+        udp: null
+    tcp_log:
+        add_attributes: true
+        attributes: {}
+        encoding: utf-8
+        id: tcp_input
+        listen_address: 0.0.0.0:54527
+        max_log_size: 1048576
+        operators: []
+        output: []
+        resource: {}
+        retry_on_failure:
+            enabled: false
+            initial_interval: 1s
+            max_elapsed_time: 5m0s
+            max_interval: 30s
+        storage: null
+        type: tcp_input
+    zipkin:
+        cors:
+            allowed_origins:
+                - https://*.example.com
+        endpoint: 0.0.0.0:9411
+        include_metadata: true
+        keepalive:
+            idle_timeout: 1m0s
+        parse_string_tags: false
+        read_header_timeout: 5s
+        transport: tcp
+        write_timeout: 30s
+service:
+    extensions:
+        - basic_auth/client
+        - bearertokenauth
+        - headers_setter
+    pipelines:
+        logs:
+            exporters:
+                - debug
+            processors: []
+            receivers:
+                - file_log
+                - syslog
+                - tcp_log
+        metrics:
+            exporters:
+                - prometheus
+                - prometheus_remote_write
+            processors:
+                - filter
+                - transform/groups
+                - cumulative_to_delta
+            receivers:
+                - http_check
+                - kubelet_stats
+                - k8s_cluster
+                - docker_stats
+                - file_stats
+                - redis
+                - postgresql
+        traces:
+            exporters:
+                - kafka
+                - clickhouse
+                - elasticsearch
+                - load_balancing
+                - awss3
+                - otlp_grpc
+                - file
+            processors:
+                - transform/flat
+                - span
+                - k8s_attributes
+                - redaction
+                - tail_sampling
+            receivers:
+                - jaeger
+                - zipkin
+                - kafka
+    telemetry:
+        logs:
+            encoding: console
+            error_output_paths:
+                - stderr
+            level: info
+            output_paths:
+                - stderr
+            sampling:
+                enabled: true
+                initial: 10
+                thereafter: 100
+                tick: 10s
+        metrics:
+            level: Normal
+            readers:
+                - pull:
+                    exporter:
+                        prometheus:
+                            host: localhost
+                            port: 8888
+                            without_scope_info: true
+                            without_type_suffix: true
+                            without_units: true
+        resource:
+            schema_url: https://opentelemetry.io/schemas/1.40.0
+

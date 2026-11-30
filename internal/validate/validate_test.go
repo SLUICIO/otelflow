@@ -1188,6 +1188,64 @@ service:
 	}
 }
 
+func TestFieldShapesAsWritten(t *testing.T) {
+	// Shapes the collector accepts that the curated schemas once rejected.
+	reg := mustRegistry(t)
+	cases := []struct{ name, config string }{
+		{"transform statements as plain strings", `processors:
+  transform:
+    trace_statements:
+      - set(span.name, "x")
+    log_statements:
+      - context: log
+        conditions: ['severity_number < 9']
+        statements: ['set(body, "x")']
+        shared_cache: true`},
+		{"kubeletstats metric groups and labels", `receivers:
+  kubelet_stats:
+    auth_type: serviceAccount
+    metric_groups: [container, pod, node, volume]
+    extra_metadata_labels: [container.id]`},
+		{"cumulativetodelta initial_value by name and as a collector prints it", `processors:
+  cumulative_to_delta:
+    initial_value: keep
+  cumulative_to_delta/printed:
+    initial_value: 0`},
+		{"prometheus_remote_write endpoint in the nested http block", `exporters:
+  prometheus_remote_write:
+    protobuf_message: io.prometheus.write.v2.Request
+    http:
+      endpoint: https://prom.example.invalid/api/v1/write`},
+		{"stanza byte sizes with a unit", `receivers:
+  file_log:
+    include: [/var/log/*.log]
+    max_log_size: 1MiB
+    fingerprint_size: 1kb
+    poll_interval: 500ms
+    multiline:
+      line_start_pattern: '^\d{4}'`},
+		{"component IDs given as strings", `processors:
+  tail_sampling:
+    tail_storage: file_storage
+    policies: []
+exporters:
+  file:
+    path: /tmp/out
+    encoding: otlp_encoding`},
+	}
+	for _, c := range cases {
+		r := Validate(reg, c.config, "0.166.0", "contrib")
+		for _, d := range r.Diagnostics {
+			if !strings.HasPrefix(d.Path, "receivers.") && !strings.HasPrefix(d.Path, "processors.") && !strings.HasPrefix(d.Path, "exporters.") {
+				continue // no service section in these snippets
+			}
+			if d.Severity == SevError || strings.Contains(d.Message, "Unrecognized field") {
+				t.Errorf("%s: unexpected: %s", c.name, d.Message)
+			}
+		}
+	}
+}
+
 func TestFieldVersionsFromChangelog(t *testing.T) {
 	reg := mustRegistry(t)
 	cases := []struct {
@@ -1199,11 +1257,45 @@ func TestFieldVersionsFromChangelog(t *testing.T) {
 		{"redaction masking_string before v0.165.0", `processors:
   redaction:
     masking_string: x`, "0.164.0", "Field 'masking_string' is not available in v0.164.0 (added in v0.165.0)."},
+		{"transform flatten_data after its removal", `processors:
+  transform:
+    flatten_data: true`, "0.165.0", "Field 'flatten_data' was removed in v0.165.0"},
+		{"transform plain statements before v0.119.0", `processors:
+  transform:
+    trace_statements:
+      - set(span.name, "x")`, "0.115.1", "Collector v0.119.0 and newer also accept it as a single value."},
 	}
 	for _, c := range cases {
 		msgs := messages(Validate(reg, c.config, c.version, "contrib"))
 		if !strings.Contains(msgs, c.want) {
 			t.Errorf("%s: expected %q, got:\n%s", c.name, c.want, msgs)
+		}
+	}
+}
+
+func TestComponentFieldsFromCollector(t *testing.T) {
+	// components-v0.166.0.source.yaml sets fields across commonly used
+	// components; the collector accepts it. As written it is clean, and so
+	// is what the collector prints for it, in effective mode and (apart
+	// from the "" it writes for unset enums) as written.
+	reg := mustRegistry(t)
+	src, err := os.ReadFile("testdata/components-v0.166.0.source.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := Validate(reg, string(src), "0.166.0", "contrib"); len(r.Diagnostics) > 0 {
+		t.Errorf("source: expected no diagnostics, got:\n%s", messages(r))
+	}
+	printed, err := os.ReadFile("testdata/components-v0.166.0.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := ValidateWith(reg, string(printed), Options{Version: "0.166.0", Distribution: "contrib", Effective: true}); len(r.Diagnostics) > 0 {
+		t.Errorf("effective: expected no diagnostics, got:\n%s", messages(r))
+	}
+	for _, d := range Validate(reg, string(printed), "0.166.0", "contrib").Diagnostics {
+		if !strings.Contains(d.Message, "must be one of") {
+			t.Errorf("printed, as written: unexpected: %s", d.Message)
 		}
 	}
 }
