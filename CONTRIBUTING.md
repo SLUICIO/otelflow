@@ -20,7 +20,7 @@ Before opening a PR, make sure both of these pass — CI runs the same:
 
 ```sh
 go build ./... && go vet ./... && go test ./...
-cd web && npm run build
+cd web && npm test && npm run build
 ```
 
 ## Project layout

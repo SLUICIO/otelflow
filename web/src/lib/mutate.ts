@@ -16,8 +16,10 @@ type Doc = any
 // Canonical top-level section order for generated configs.
 const TOP_LEVEL_ORDER = ['receivers', 'processors', 'exporters', 'extensions', 'connectors', 'service']
 
-// Serialize with bare nulls: `docker_stats:` instead of `docker_stats: null`.
-const TO_STRING = { nullStr: '' }
+// Serialize with bare nulls (`docker_stats:` instead of `docker_stats: null`)
+// and flow lists as collector configurations write them (`[otlp]`, not
+// `[ otlp ]`), so an edit changes no line it did not touch.
+const TO_STRING = { nullStr: '', flowCollectionPadding: false }
 
 function ensureMap(doc: Doc, path: string[]): YAMLMap {
   if (!(doc.contents instanceof YAMLMap)) {
@@ -132,12 +134,55 @@ export function addPipeline(
   return doc.toString(TO_STRING)
 }
 
-/** Replaces the config block of an existing component. */
+/**
+ * Sets the config block of an existing component. The new config is merged
+ * into the nodes already there: a value that did not change keeps its node,
+ * so its quoting, comments and key order survive, and a masked secret
+ * ('********') stays exactly as it was written.
+ */
 export function setComponentConfig(yamlText: string, section: SectionName, id: string, config: unknown): string {
   const doc: Doc = parseDocument(yamlText)
   const sectionMap = ensureMap(doc, [section])
-  sectionMap.set(doc.createNode(id), configNode(doc, config))
+  const existing = sectionMap.get(id, true)
+  sectionMap.set(doc.createNode(id), existing === undefined ? configNode(doc, config) : mergeNode(doc, existing, config))
   return doc.toString(TO_STRING)
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v)
+}
+
+function sameValue(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b)
+}
+
+/** Returns a node for value, reusing node and its children where they
+ * already hold the same value. */
+function mergeNode(doc: Doc, node: any, value: unknown): unknown {
+  const empty = value === undefined || value === null || (isPlainObject(value) && Object.keys(value).length === 0)
+  if (node instanceof YAMLMap && isPlainObject(value) && !empty) {
+    for (const pair of [...node.items]) {
+      const key = String((pair.key as any)?.value ?? pair.key)
+      if (!(key in value)) node.delete(pair.key)
+    }
+    for (const [k, v] of Object.entries(value)) {
+      const child = node.get(k, true)
+      if (child === undefined) node.set(doc.createNode(k), configNode(doc, v))
+      else node.set(k, mergeNode(doc, child, v))
+    }
+    return node
+  }
+  if (node instanceof YAMLSeq && Array.isArray(value)) {
+    if (value.length < node.items.length) node.items.splice(value.length)
+    value.forEach((v, i) => {
+      if (i < node.items.length) node.items[i] = mergeNode(doc, node.items[i], v)
+      else node.add(doc.createNode(v))
+    })
+    return node
+  }
+  const current = node?.toJSON?.(undefined, { doc }) ?? (node === null ? null : node)
+  if (sameValue(current, value ?? null) || (empty && (current === null || sameValue(current, {})))) return node
+  return configNode(doc, value)
 }
 
 /** Reads the current config object of a component (or undefined). */
