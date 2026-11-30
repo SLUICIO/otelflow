@@ -897,3 +897,132 @@ service:
 		}
 	}
 }
+
+// otlpHTTPConfig wraps exporter settings for an otlp_http exporter in a
+// minimal valid pipeline.
+func otlpHTTPConfig(settings string) string {
+	return `receivers:
+  otlp:
+    protocols:
+      grpc:
+exporters:
+  otlp_http:
+    endpoint: https://backend.example.com:4318
+` + settings + `
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [otlp_http]
+`
+}
+
+func TestHeadersAsNameValueList(t *testing.T) {
+	// confighttp/configgrpc client headers are a configopaque.MapList since
+	// v0.139.0: a map or a list of name/value pairs. The collector reports
+	// them as the list.
+	list := otlpHTTPConfig(`    headers:
+      - name: Authorization
+        value: "Bearer ${env:TOKEN}"`)
+	if r := Validate(mustRegistry(t), list, "0.166.0", "contrib"); len(r.Diagnostics) > 0 {
+		t.Errorf("headers as a list should validate at v0.166.0, got:\n%s", messages(r))
+	}
+	asMap := otlpHTTPConfig(`    headers:
+      Authorization: "Bearer ${env:TOKEN}"`)
+	if r := Validate(mustRegistry(t), asMap, "0.166.0", "contrib"); len(r.Diagnostics) > 0 {
+		t.Errorf("headers as a map should still validate, got:\n%s", messages(r))
+	}
+
+	// Before v0.139.0 only the map works, and the hint says when the list does.
+	r := Validate(mustRegistry(t), strings.ReplaceAll(list, "otlp_http", "otlphttp"), "0.138.0", "contrib")
+	if msgs := messages(r); r.Valid || !strings.Contains(msgs, "'headers' must be a mapping") || !strings.Contains(msgs, "v0.139.0 and newer also accept it as a list") {
+		t.Errorf("headers as a list should fail at v0.138.0 with a version hint, got:\n%s", msgs)
+	}
+
+	// Entries of the list are still checked.
+	r = Validate(mustRegistry(t), otlpHTTPConfig(`    headers:
+      - nam: Authorization
+        value: x`), "0.166.0", "contrib")
+	if !strings.Contains(messages(r), "Unrecognized field 'nam'") {
+		t.Errorf("typo in a header entry not flagged:\n%s", messages(r))
+	}
+}
+
+func TestEmptySizer(t *testing.T) {
+	// The collector writes a default sizer back out as {}; read in, {} is
+	// that default again.
+	r := Validate(mustRegistry(t), otlpHTTPConfig(`    sending_queue:
+      sizer: {}
+      batch:
+        flush_timeout: 1s
+        sizer: {}`), "0.166.0", "contrib")
+	if len(r.Diagnostics) > 0 {
+		t.Errorf("sizer: {} should validate, got:\n%s", messages(r))
+	}
+
+	r = Validate(mustRegistry(t), otlpHTTPConfig(`    sending_queue:
+      sizer: {kind: items}`), "0.166.0", "contrib")
+	if !strings.Contains(messages(r), "'sizer' must be empty ({})") {
+		t.Errorf("a non-empty sizer mapping should be an error, got:\n%s", messages(r))
+	}
+	r = Validate(mustRegistry(t), otlpHTTPConfig(`    sending_queue:
+      sizer: lines`), "0.166.0", "contrib")
+	if !strings.Contains(messages(r), "'sizer' must be one of: requests, items, bytes") {
+		t.Errorf("an unknown sizer should still be an error, got:\n%s", messages(r))
+	}
+}
+
+func TestTelemetryLevelsInAnyCase(t *testing.T) {
+	// configtelemetry levels parse case-insensitively, and the collector
+	// reports them capitalised (level: Normal, verbosity: Detailed).
+	cfg := `receivers:
+  otlp:
+    protocols:
+      grpc:
+exporters:
+  debug:
+    verbosity: Detailed
+service:
+  telemetry:
+    metrics:
+      level: Normal
+    traces:
+      level: BASIC
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug]
+`
+	if r := Validate(mustRegistry(t), cfg, "0.166.0", "contrib"); len(r.Diagnostics) > 0 {
+		t.Errorf("capitalised levels should validate, got:\n%s", messages(r))
+	}
+	r := Validate(mustRegistry(t), strings.Replace(cfg, "level: Normal", "level: Loud", 1), "0.166.0", "contrib")
+	if !strings.Contains(messages(r), "'level' must be one of: none, basic, normal, detailed") {
+		t.Errorf("an unknown level should still be an error, got:\n%s", messages(r))
+	}
+}
+
+func TestVersionGatedFields(t *testing.T) {
+	reg := mustRegistry(t)
+	keepalive := otlpHTTPConfig(`    keepalive:
+      max_idle_conns: 10`)
+	flat := otlpHTTPConfig(`    max_idle_conns: 10`)
+	cases := []struct {
+		name, config, version, want string
+	}{
+		{"keepalive section at v0.166.0", keepalive, "0.166.0", ""},
+		{"keepalive section before it existed", keepalive, "0.159.0", "Field 'keepalive' is not available in v0.159.0 (added in v0.160.0)."},
+		{"flat field while deprecated", flat, "0.164.0", ""},
+		{"flat field after its removal", flat, "0.165.0", "Field 'max_idle_conns' was removed in v0.165.0"},
+	}
+	for _, c := range cases {
+		r := Validate(reg, c.config, c.version, "contrib")
+		msgs := messages(r)
+		if c.want == "" && len(r.Diagnostics) > 0 {
+			t.Errorf("%s: expected no diagnostics, got:\n%s", c.name, msgs)
+		}
+		if c.want != "" && (r.Valid || !strings.Contains(msgs, c.want)) {
+			t.Errorf("%s: expected error %q, got:\n%s", c.name, c.want, msgs)
+		}
+	}
+}

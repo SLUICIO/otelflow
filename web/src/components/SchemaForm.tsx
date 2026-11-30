@@ -120,7 +120,13 @@ function Field({
             {label}
             <select
               className="select-input mono"
-              value={typeof value === 'string' ? value : ''}
+              value={
+                typeof value !== 'string'
+                  ? ''
+                  : schema.caseInsensitive
+                    ? (schema.enum.find((o) => o.toLowerCase() === value.toLowerCase()) ?? value)
+                    : value
+              }
               onChange={(e) => onChange(e.target.value === '' ? undefined : e.target.value)}
             >
               <option value="">{schema.default !== undefined ? `(default: ${schema.default})` : '(unset)'}</option>

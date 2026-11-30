@@ -335,7 +335,9 @@ func (v *validator) unknownTypeHint(kind registry.Kind, typeName string) string 
 
 // telemetrySchema models service::telemetry — the collector's own logs,
 // metrics and traces — from the otelconftelemetry config structs at v0.158.0.
-// Reader/processor entries are otelconf documents, kept free-form.
+// Reader/processor entries are otelconf documents, kept free-form. The
+// metrics and traces levels parse case-insensitively, and the collector
+// reports them capitalised (level: Normal) in its effective configuration.
 var telemetrySchema = json.RawMessage(`{
   "type": "object",
   "properties": {
@@ -363,7 +365,7 @@ var telemetrySchema = json.RawMessage(`{
     "metrics": {
       "type": "object",
       "properties": {
-        "level": {"type": "string", "enum": ["none", "basic", "normal", "detailed"], "default": "normal"},
+        "level": {"type": "string", "enum": ["none", "basic", "normal", "detailed"], "caseInsensitive": true, "default": "normal"},
         "readers": {"type": "array", "items": {"type": "object"}, "description": "otelconf metric readers (pull prometheus or periodic otlp)."},
         "views": {"type": "array", "items": {"type": "object"}}
       }
@@ -371,7 +373,7 @@ var telemetrySchema = json.RawMessage(`{
     "traces": {
       "type": "object",
       "properties": {
-        "level": {"type": "string", "enum": ["none", "basic", "normal", "detailed"]},
+        "level": {"type": "string", "enum": ["none", "basic", "normal", "detailed"], "caseInsensitive": true},
         "propagators": {"type": "array", "items": {"type": "string"}},
         "processors": {"type": "array", "items": {"type": "object"}, "description": "otelconf span processors (e.g. batch with an otlp exporter)."},
         "sampler": {"type": "object"},
@@ -629,6 +631,49 @@ type schema struct {
 	Enum                 []string           `json:"enum"`
 	Required             []string           `json:"required"`
 	AdditionalProperties bool               `json:"additionalProperties"`
+	Description          string             `json:"description"`
+
+	// Added and Removed bound the collector versions a field exists in, the
+	// way a component's added/removed do: outside them the collector
+	// rejects the field. On an anyOf alternative they bound the versions
+	// that accept that form.
+	Added   string `json:"added"`
+	Removed string `json:"removed"`
+	// AnyOf lists other shapes the collector also accepts for this field,
+	// e.g. headers as a list of name/value pairs besides a map. A value is
+	// checked against the first alternative of its shape (mapping, list or
+	// scalar) when the main schema's shape does not fit it.
+	AnyOf []*schema `json:"anyOf"`
+	// CaseInsensitive enums match in any case (level: Normal).
+	CaseInsensitive bool `json:"caseInsensitive"`
+	// MaxProperties caps the entries of an object; 0 means it must be {}.
+	MaxProperties *int `json:"maxProperties"`
+}
+
+// availableIn reports whether the field (or alternative) exists in version.
+func (s *schema) availableIn(version string) bool {
+	if s.Added != "" && registry.CompareVersions(version, s.Added) < 0 {
+		return false
+	}
+	if s.Removed != "" && registry.CompareVersions(version, s.Removed) >= 0 {
+		return false
+	}
+	return true
+}
+
+// shapeFits reports whether a YAML node has the shape a schema type needs:
+// a mapping for object and map, a list for array, a scalar otherwise.
+func shapeFits(typ string, node *yaml.Node) bool {
+	switch typ {
+	case "":
+		return true
+	case "object", "map":
+		return node.Kind == yaml.MappingNode
+	case "array":
+		return node.Kind == yaml.SequenceNode
+	default:
+		return node.Kind == yaml.ScalarNode
+	}
 }
 
 var durationRe = regexp.MustCompile(`^\d+(\.\d+)?(ns|us|µs|ms|s|m|h)(\d+(\.\d+)?(ns|us|µs|ms|s|m|h))*$`)
@@ -652,10 +697,13 @@ func (v *validator) checkSchemaNode(s *schema, node *yaml.Node, path string) {
 			forEachEntry(node, func(k, _ *yaml.Node) { present[k.Value] = true })
 		}
 		for _, req := range s.Required {
-			if !present[req] {
-				target := node
-				v.add(SevError, fmt.Sprintf("Missing required field '%s'.", req), path, target, "")
+			if present[req] {
+				continue
 			}
+			if p := s.Properties[req]; p != nil && !p.availableIn(v.version) {
+				continue
+			}
+			v.add(SevError, fmt.Sprintf("Missing required field '%s'.", req), path, node, "")
 		}
 	}
 	if isNull {
@@ -667,14 +715,44 @@ func (v *validator) checkSchemaNode(s *schema, node *yaml.Node, path string) {
 		return
 	}
 
+	// A value in another shape the collector also accepts is checked
+	// against that alternative instead.
+	var shapeHint string
+	if !shapeFits(s.Type, node) {
+		for _, alt := range s.AnyOf {
+			if !shapeFits(alt.Type, node) {
+				continue
+			}
+			if alt.availableIn(v.version) {
+				v.checkSchemaNode(alt, node, path)
+				return
+			}
+			if alt.Added != "" && registry.CompareVersions(v.version, alt.Added) < 0 {
+				shapeHint = fmt.Sprintf("Collector v%s and newer also accept it as %s.", alt.Added, shapeName(alt.Type))
+			}
+		}
+	}
+
 	switch s.Type {
 	case "object":
 		if node.Kind != yaml.MappingNode {
-			v.add(SevError, fmt.Sprintf("'%s' must be a mapping.", lastSegment(path)), path, node, "")
+			v.add(SevError, fmt.Sprintf("'%s' must be a mapping.", lastSegment(path)), path, node, shapeHint)
+			return
+		}
+		if s.MaxProperties != nil && len(node.Content)/2 > *s.MaxProperties {
+			msg := fmt.Sprintf("'%s' accepts at most %d fields.", lastSegment(path), *s.MaxProperties)
+			if *s.MaxProperties == 0 {
+				msg = fmt.Sprintf("'%s' must be empty ({}) when written as a mapping.", lastSegment(path))
+			}
+			v.add(SevError, msg, path, node, "")
 			return
 		}
 		forEachEntry(node, func(k, val *yaml.Node) {
 			sub, known := s.Properties[k.Value]
+			if known && !sub.availableIn(v.version) {
+				v.add(SevError, fieldVersionMessage(k.Value, sub, v.version), path+"."+k.Value, k, sub.Description)
+				return
+			}
 			if !known {
 				if !s.AdditionalProperties && len(s.Properties) > 0 {
 					v.add(SevWarning, fmt.Sprintf("Unrecognized field '%s'.", k.Value), path+"."+k.Value, k,
@@ -686,7 +764,7 @@ func (v *validator) checkSchemaNode(s *schema, node *yaml.Node, path string) {
 		})
 	case "map":
 		if node.Kind != yaml.MappingNode {
-			v.add(SevError, fmt.Sprintf("'%s' must be a mapping.", lastSegment(path)), path, node, "")
+			v.add(SevError, fmt.Sprintf("'%s' must be a mapping.", lastSegment(path)), path, node, shapeHint)
 			return
 		}
 		if s.Values != nil {
@@ -696,7 +774,7 @@ func (v *validator) checkSchemaNode(s *schema, node *yaml.Node, path string) {
 		}
 	case "array":
 		if node.Kind != yaml.SequenceNode {
-			v.add(SevError, fmt.Sprintf("'%s' must be a list.", lastSegment(path)), path, node, "")
+			v.add(SevError, fmt.Sprintf("'%s' must be a list.", lastSegment(path)), path, node, shapeHint)
 			return
 		}
 		if s.Items != nil {
@@ -706,10 +784,10 @@ func (v *validator) checkSchemaNode(s *schema, node *yaml.Node, path string) {
 		}
 	case "string":
 		if node.Kind != yaml.ScalarNode {
-			v.add(SevError, fmt.Sprintf("'%s' must be a string.", lastSegment(path)), path, node, "")
+			v.add(SevError, fmt.Sprintf("'%s' must be a string.", lastSegment(path)), path, node, shapeHint)
 			return
 		}
-		if len(s.Enum) > 0 && !contains(s.Enum, node.Value) {
+		if len(s.Enum) > 0 && !enumContains(s.Enum, node.Value, s.CaseInsensitive) {
 			v.add(SevError, fmt.Sprintf("'%s' must be one of: %s.", lastSegment(path), strings.Join(s.Enum, ", ")), path, node, "")
 		}
 	case "int", "number":
@@ -729,6 +807,34 @@ func (v *validator) checkSchemaNode(s *schema, node *yaml.Node, path string) {
 			v.add(SevError, fmt.Sprintf("'%s' must be a duration like 200ms, 10s or 1m.", lastSegment(path)), path, node, "")
 		}
 	}
+}
+
+// fieldVersionMessage explains a known field used outside the versions it
+// exists in.
+func fieldVersionMessage(name string, s *schema, version string) string {
+	if s.Removed != "" && registry.CompareVersions(version, s.Removed) >= 0 {
+		return fmt.Sprintf("Field '%s' was removed in v%s and does not exist in v%s.", name, s.Removed, version)
+	}
+	return fmt.Sprintf("Field '%s' is not available in v%s (added in v%s).", name, version, s.Added)
+}
+
+func shapeName(typ string) string {
+	switch typ {
+	case "object", "map":
+		return "a mapping"
+	case "array":
+		return "a list"
+	}
+	return "a single value"
+}
+
+func enumContains(enum []string, s string, caseInsensitive bool) bool {
+	for _, e := range enum {
+		if e == s || (caseInsensitive && strings.EqualFold(e, s)) {
+			return true
+		}
+	}
+	return false
 }
 
 func knownFieldsHint(s *schema) string {
@@ -840,15 +946,6 @@ func capitalize(s string) string {
 		return s
 	}
 	return strings.ToUpper(s[:1]) + s[1:]
-}
-
-func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
 }
 
 func levenshtein(a, b string) int {

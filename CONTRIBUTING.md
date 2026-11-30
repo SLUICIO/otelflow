@@ -53,6 +53,8 @@ and deprecation guidance; availability and distribution data come from the
 generated file. Rebuild the WASM validator to see changes in the app
 (`npm run build:wasm` in `web/`).
 
+Schemas are simplified JSON Schema (`type` is one of object, map, array, string, int, number, bool, duration). Beyond the usual keywords, a field can carry `added` and `removed` (collector versions it exists in, like a component's), `anyOf` (other shapes the collector also accepts, each optionally with its own `added`, e.g. `headers` as a list of name/value pairs from v0.139.0), `caseInsensitive` on an enum, and `maxProperties`. Check a schema against what the collector really writes with `otelcol-contrib print-config --config <file>`.
+
 **Adding a validation rule** — extend `internal/validate/validate.go` and add
 a table-driven case to `validate_test.go`. Every diagnostic needs a clear
 message, and a hint when there is an obvious fix. Errors mean the collector

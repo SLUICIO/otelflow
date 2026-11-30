@@ -13,6 +13,14 @@ export interface SchemaNode {
   examples?: unknown[]
   secret?: boolean
   additionalProperties?: boolean
+  /** Collector versions the field (or an anyOf form) exists in. */
+  added?: string
+  removed?: string
+  /** Other shapes the collector also accepts, e.g. headers as a list. */
+  anyOf?: SchemaNode[]
+  /** The enum matches in any case. */
+  caseInsensitive?: boolean
+  maxProperties?: number
 }
 
 export interface Connection {

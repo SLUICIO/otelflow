@@ -83,6 +83,45 @@
                       },
                       "client_ca_file": {
                         "type": "string"
+                      },
+                      "ca_pem": {
+                        "type": "string"
+                      },
+                      "cert_pem": {
+                        "type": "string"
+                      },
+                      "key_pem": {
+                        "type": "string"
+                      },
+                      "include_system_ca_certs_pool": {
+                        "type": "bool"
+                      },
+                      "min_version": {
+                        "type": "string",
+                        "examples": [
+                          "1.2"
+                        ]
+                      },
+                      "max_version": {
+                        "type": "string"
+                      },
+                      "cipher_suites": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "curve_preferences": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "reload_interval": {
+                        "type": "duration"
+                      },
+                      "reload_client_ca_file": {
+                        "type": "bool"
                       }
                     }
                   },
@@ -173,6 +212,45 @@
                       },
                       "client_ca_file": {
                         "type": "string"
+                      },
+                      "ca_pem": {
+                        "type": "string"
+                      },
+                      "cert_pem": {
+                        "type": "string"
+                      },
+                      "key_pem": {
+                        "type": "string"
+                      },
+                      "include_system_ca_certs_pool": {
+                        "type": "bool"
+                      },
+                      "min_version": {
+                        "type": "string",
+                        "examples": [
+                          "1.2"
+                        ]
+                      },
+                      "max_version": {
+                        "type": "string"
+                      },
+                      "cipher_suites": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "curve_preferences": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "reload_interval": {
+                        "type": "duration"
+                      },
+                      "reload_client_ca_file": {
+                        "type": "bool"
                       }
                     }
                   },
@@ -188,6 +266,71 @@
                   "include_metadata": {
                     "type": "bool",
                     "description": "Propagate client metadata (for use with metadata_keys batching)."
+                  },
+                  "transport": {
+                    "type": "string",
+                    "enum": [
+                      "tcp",
+                      "tcp4",
+                      "tcp6",
+                      "unix"
+                    ],
+                    "default": "tcp"
+                  },
+                  "read_timeout": {
+                    "type": "duration"
+                  },
+                  "read_header_timeout": {
+                    "type": "duration"
+                  },
+                  "write_timeout": {
+                    "type": "duration"
+                  },
+                  "keepalive": {
+                    "type": "object",
+                    "added": "0.160.0",
+                    "description": "HTTP keep-alive settings for the server.",
+                    "properties": {
+                      "enabled": {
+                        "type": "bool",
+                        "default": true,
+                        "description": "Set to false to disable HTTP keep-alives."
+                      },
+                      "idle_timeout": {
+                        "type": "duration"
+                      }
+                    }
+                  },
+                  "response_headers": {
+                    "type": "map",
+                    "values": {
+                      "type": "string"
+                    },
+                    "description": "Headers added to every response.",
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "added": "0.139.0",
+                        "description": "The same pairs as a list of name/value entries.",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "compression_algorithms": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
                   }
                 }
               }
@@ -549,6 +692,49 @@
                 "type": "string"
               },
               "key_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
                 "type": "string"
               }
             }
@@ -1067,6 +1253,49 @@
               },
               "key_file": {
                 "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
+                "type": "string"
               }
             }
           }
@@ -1140,6 +1369,49 @@
                 "type": "string"
               },
               "key_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
                 "type": "string"
               }
             }
@@ -1256,6 +1528,34 @@
           "spike_limit_percentage": {
             "type": "int",
             "description": "Spike allowance as a percentage of total memory; pairs with limit_percentage."
+          },
+          "min_gc_interval_when_soft_limited": {
+            "type": "duration",
+            "default": "10s"
+          },
+          "min_gc_interval_when_hard_limited": {
+            "type": "duration"
+          },
+          "max_gc_interval_when_soft_limited": {
+            "type": "duration",
+            "default": "30s",
+            "added": "0.156.0"
+          },
+          "max_gc_interval_when_hard_limited": {
+            "type": "duration",
+            "default": "30s",
+            "added": "0.156.0"
+          },
+          "garbage_collector": {
+            "type": "object",
+            "added": "0.165.0",
+            "description": "Forced garbage collection; enabled: false turns it off.",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": true
+              }
+            }
           }
         },
         "required": [
@@ -1302,6 +1602,27 @@
                 },
                 "from_attribute": {
                   "type": "string"
+                },
+                "from_context": {
+                  "type": "string",
+                  "description": "Take the value from request context (metadata.<key> or auth.<attr>)."
+                },
+                "pattern": {
+                  "type": "string",
+                  "description": "Regex with named groups for the extract action."
+                },
+                "converted_type": {
+                  "type": "string",
+                  "enum": [
+                    "int",
+                    "double",
+                    "string"
+                  ],
+                  "description": "Target type for the convert action."
+                },
+                "default_value": {
+                  "type": "string",
+                  "description": "Value to use when the source attribute is missing."
                 }
               },
               "required": [
@@ -1309,6 +1630,14 @@
                 "action"
               ]
             }
+          },
+          "include": {
+            "type": "object",
+            "description": "Apply the actions only to matching telemetry."
+          },
+          "exclude": {
+            "type": "object",
+            "description": "Skip matching telemetry."
           }
         },
         "required": [
@@ -1352,6 +1681,30 @@
                 },
                 "value": {
                   "type": "string"
+                },
+                "from_attribute": {
+                  "type": "string"
+                },
+                "from_context": {
+                  "type": "string",
+                  "description": "Take the value from request context (metadata.<key> or auth.<attr>)."
+                },
+                "pattern": {
+                  "type": "string",
+                  "description": "Regex with named groups for the extract action."
+                },
+                "converted_type": {
+                  "type": "string",
+                  "enum": [
+                    "int",
+                    "double",
+                    "string"
+                  ],
+                  "description": "Target type for the convert action."
+                },
+                "default_value": {
+                  "type": "string",
+                  "description": "Value to use when the source attribute is missing."
                 }
               },
               "required": [
@@ -1419,19 +1772,27 @@
             "type": "int"
           },
           "max_idle_conns": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.max_idle_conns in v0.160.0."
           },
           "max_idle_conns_per_host": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.max_idle_conns_per_host in v0.160.0."
           },
           "max_conns_per_host": {
             "type": "int"
           },
           "idle_conn_timeout": {
-            "type": "duration"
+            "type": "duration",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.idle_conn_timeout in v0.160.0."
           },
           "disable_keep_alives": {
-            "type": "bool"
+            "type": "bool",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.enabled: false in v0.160.0."
           },
           "http2_read_idle_timeout": {
             "type": "duration"
@@ -1449,7 +1810,25 @@
             "type": "map",
             "values": {
               "type": "string"
-            }
+            },
+            "anyOf": [
+              {
+                "type": "array",
+                "added": "0.139.0",
+                "description": "The same pairs as a list of name/value entries.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
           },
           "endpoint": {
             "type": "string"
@@ -1476,6 +1855,49 @@
                 "type": "string"
               },
               "key_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
                 "type": "string"
               }
             }
@@ -1547,6 +1969,123 @@
           "dynatrace": {
             "type": "object",
             "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "force_attempt_http2": {
+            "type": "bool",
+            "default": true,
+            "added": "0.132.0",
+            "description": "Attempt HTTP/2 even with a custom dialer or TLS settings."
+          },
+          "keepalive": {
+            "type": "object",
+            "added": "0.160.0",
+            "description": "HTTP keep-alive settings for the client.",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": true,
+                "description": "Set to false to disable HTTP keep-alives."
+              },
+              "idle_conn_timeout": {
+                "type": "duration",
+                "default": "90s"
+              },
+              "max_idle_conns": {
+                "type": "int",
+                "default": 100
+              },
+              "max_idle_conns_per_host": {
+                "type": "int"
+              }
+            }
+          },
+          "akamai": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "alibaba_ecs": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "azureappservice": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "azurecontainerapps": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "azurefunctions": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "digitalocean": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "hetzner": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "ibmcloud_classic": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "ibmcloud_vpc": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "k8s_api": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "nova": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "oraclecloud": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "scaleway": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "tencent_cvm": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "upcloud": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "vultr": {
+            "type": "object",
+            "description": "Detector-specific settings; see the resourcedetection docs."
+          },
+          "retry": {
+            "type": "object",
+            "description": "Backoff for detectors that call a metadata endpoint.",
+            "properties": {
+              "enabled": {
+                "type": "bool"
+              },
+              "initial_interval": {
+                "type": "duration"
+              },
+              "max_interval": {
+                "type": "duration"
+              },
+              "max_elapsed_time": {
+                "type": "duration"
+              },
+              "multiplier": {
+                "type": "number"
+              },
+              "randomization_factor": {
+                "type": "number"
+              }
+            }
           }
         },
         "required": [
@@ -2010,6 +2549,10 @@
               "type": "string"
             },
             "description": "OTTL statements for the profiles signal."
+          },
+          "flatten": {
+            "type": "object",
+            "description": "Per signal (log), flatten data while statements run."
           }
         }
       }
@@ -2427,6 +2970,49 @@
               },
               "key_file": {
                 "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
+                "type": "string"
               }
             }
           },
@@ -2444,7 +3030,25 @@
             "type": "map",
             "values": {
               "type": "string"
-            }
+            },
+            "anyOf": [
+              {
+                "type": "array",
+                "added": "0.139.0",
+                "description": "The same pairs as a list of name/value entries.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
           },
           "sending_queue": {
             "type": "object",
@@ -2471,7 +3075,14 @@
                   "items",
                   "bytes"
                 ],
-                "default": "requests"
+                "default": "requests",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "maxProperties": 0,
+                    "description": "The default sizer, as the collector writes it back in its effective configuration."
+                  }
+                ]
               },
               "block_on_overflow": {
                 "type": "bool",
@@ -2481,6 +3092,46 @@
               "storage": {
                 "type": "string",
                 "description": "ID of a storage extension (e.g. file_storage) backing a persistent queue; omit for in-memory."
+              },
+              "wait_for_result": {
+                "type": "bool",
+                "default": false,
+                "description": "Block incoming requests until they are exported. Not supported with a persistent queue."
+              },
+              "batch": {
+                "type": "object",
+                "description": "Batch requests taken from the queue before exporting.",
+                "properties": {
+                  "flush_timeout": {
+                    "type": "duration",
+                    "description": "Send a batch after this long regardless of its size."
+                  },
+                  "min_size": {
+                    "type": "int"
+                  },
+                  "max_size": {
+                    "type": "int"
+                  },
+                  "sizer": {
+                    "type": "string",
+                    "enum": [
+                      "items",
+                      "bytes"
+                    ],
+                    "description": "Defaults to the queue sizer.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "maxProperties": 0,
+                        "description": "The default sizer, as the collector writes it back in its effective configuration."
+                      }
+                    ]
+                  },
+                  "partition": {
+                    "type": "object",
+                    "description": "Batch per combination of client metadata keys."
+                  }
+                }
               }
             }
           },
@@ -2504,6 +3155,16 @@
                 "type": "duration",
                 "default": "300s",
                 "description": "Give up after this total elapsed time; 0 retries forever."
+              },
+              "multiplier": {
+                "type": "number",
+                "default": 1.5,
+                "description": "Factor the backoff interval grows by after each retry."
+              },
+              "randomization_factor": {
+                "type": "number",
+                "default": 0.5,
+                "description": "Random jitter applied to each backoff interval (0-1)."
               }
             }
           },
@@ -2594,7 +3255,25 @@
             "type": "map",
             "values": {
               "type": "string"
-            }
+            },
+            "anyOf": [
+              {
+                "type": "array",
+                "added": "0.139.0",
+                "description": "The same pairs as a list of name/value entries.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
           },
           "tls": {
             "type": "object",
@@ -2603,6 +3282,55 @@
                 "type": "bool"
               },
               "ca_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "cert_file": {
+                "type": "string"
+              },
+              "key_file": {
+                "type": "string"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
                 "type": "string"
               }
             }
@@ -2652,7 +3380,14 @@
                   "items",
                   "bytes"
                 ],
-                "default": "requests"
+                "default": "requests",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "maxProperties": 0,
+                    "description": "The default sizer, as the collector writes it back in its effective configuration."
+                  }
+                ]
               },
               "block_on_overflow": {
                 "type": "bool",
@@ -2662,6 +3397,46 @@
               "storage": {
                 "type": "string",
                 "description": "ID of a storage extension (e.g. file_storage) backing a persistent queue; omit for in-memory."
+              },
+              "wait_for_result": {
+                "type": "bool",
+                "default": false,
+                "description": "Block incoming requests until they are exported. Not supported with a persistent queue."
+              },
+              "batch": {
+                "type": "object",
+                "description": "Batch requests taken from the queue before exporting.",
+                "properties": {
+                  "flush_timeout": {
+                    "type": "duration",
+                    "description": "Send a batch after this long regardless of its size."
+                  },
+                  "min_size": {
+                    "type": "int"
+                  },
+                  "max_size": {
+                    "type": "int"
+                  },
+                  "sizer": {
+                    "type": "string",
+                    "enum": [
+                      "items",
+                      "bytes"
+                    ],
+                    "description": "Defaults to the queue sizer.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "maxProperties": 0,
+                        "description": "The default sizer, as the collector writes it back in its effective configuration."
+                      }
+                    ]
+                  },
+                  "partition": {
+                    "type": "object",
+                    "description": "Batch per combination of client metadata keys."
+                  }
+                }
               }
             }
           },
@@ -2685,6 +3460,16 @@
                 "type": "duration",
                 "default": "300s",
                 "description": "Give up after this total elapsed time; 0 retries forever."
+              },
+              "multiplier": {
+                "type": "number",
+                "default": 1.5,
+                "description": "Factor the backoff interval grows by after each retry."
+              },
+              "randomization_factor": {
+                "type": "number",
+                "default": 0.5,
+                "description": "Random jitter applied to each backoff interval (0-1)."
               }
             }
           },
@@ -2710,19 +3495,27 @@
             "type": "int"
           },
           "max_idle_conns": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.max_idle_conns in v0.160.0."
           },
           "max_idle_conns_per_host": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.max_idle_conns_per_host in v0.160.0."
           },
           "max_conns_per_host": {
             "type": "int"
           },
           "idle_conn_timeout": {
-            "type": "duration"
+            "type": "duration",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.idle_conn_timeout in v0.160.0."
           },
           "disable_keep_alives": {
-            "type": "bool"
+            "type": "bool",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.enabled: false in v0.160.0."
           },
           "http2_read_idle_timeout": {
             "type": "duration"
@@ -2732,6 +3525,35 @@
           },
           "cookies": {
             "type": "object"
+          },
+          "force_attempt_http2": {
+            "type": "bool",
+            "default": true,
+            "added": "0.132.0",
+            "description": "Attempt HTTP/2 even with a custom dialer or TLS settings."
+          },
+          "keepalive": {
+            "type": "object",
+            "added": "0.160.0",
+            "description": "HTTP keep-alive settings for the client.",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": true,
+                "description": "Set to false to disable HTTP keep-alives."
+              },
+              "idle_conn_timeout": {
+                "type": "duration",
+                "default": "90s"
+              },
+              "max_idle_conns": {
+                "type": "int",
+                "default": 100
+              },
+              "max_idle_conns_per_host": {
+                "type": "int"
+              }
+            }
           }
         },
         "required": [
@@ -2797,7 +3619,8 @@
               "normal",
               "detailed"
             ],
-            "default": "basic"
+            "default": "basic",
+            "caseInsensitive": true
           },
           "sampling_initial": {
             "type": "int",
@@ -2849,6 +3672,58 @@
             "properties": {
               "insecure": {
                 "type": "bool"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "ca_file": {
+                "type": "string"
+              },
+              "cert_file": {
+                "type": "string"
+              },
+              "key_file": {
+                "type": "string"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
+                "type": "string"
               }
             }
           },
@@ -2877,7 +3752,14 @@
                   "items",
                   "bytes"
                 ],
-                "default": "requests"
+                "default": "requests",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "maxProperties": 0,
+                    "description": "The default sizer, as the collector writes it back in its effective configuration."
+                  }
+                ]
               },
               "block_on_overflow": {
                 "type": "bool",
@@ -2887,6 +3769,46 @@
               "storage": {
                 "type": "string",
                 "description": "ID of a storage extension (e.g. file_storage) backing a persistent queue; omit for in-memory."
+              },
+              "wait_for_result": {
+                "type": "bool",
+                "default": false,
+                "description": "Block incoming requests until they are exported. Not supported with a persistent queue."
+              },
+              "batch": {
+                "type": "object",
+                "description": "Batch requests taken from the queue before exporting.",
+                "properties": {
+                  "flush_timeout": {
+                    "type": "duration",
+                    "description": "Send a batch after this long regardless of its size."
+                  },
+                  "min_size": {
+                    "type": "int"
+                  },
+                  "max_size": {
+                    "type": "int"
+                  },
+                  "sizer": {
+                    "type": "string",
+                    "enum": [
+                      "items",
+                      "bytes"
+                    ],
+                    "description": "Defaults to the queue sizer.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "maxProperties": 0,
+                        "description": "The default sizer, as the collector writes it back in its effective configuration."
+                      }
+                    ]
+                  },
+                  "partition": {
+                    "type": "object",
+                    "description": "Batch per combination of client metadata keys."
+                  }
+                }
               }
             }
           },
@@ -2910,6 +3832,16 @@
                 "type": "duration",
                 "default": "300s",
                 "description": "Give up after this total elapsed time; 0 retries forever."
+              },
+              "multiplier": {
+                "type": "number",
+                "default": 1.5,
+                "description": "Factor the backoff interval grows by after each retry."
+              },
+              "randomization_factor": {
+                "type": "number",
+                "default": 0.5,
+                "description": "Random jitter applied to each backoff interval (0-1)."
               }
             }
           },
@@ -3015,6 +3947,71 @@
                 "type": "string"
               }
             }
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "tcp",
+              "tcp4",
+              "tcp6",
+              "unix"
+            ],
+            "default": "tcp"
+          },
+          "read_timeout": {
+            "type": "duration"
+          },
+          "read_header_timeout": {
+            "type": "duration"
+          },
+          "write_timeout": {
+            "type": "duration"
+          },
+          "keepalive": {
+            "type": "object",
+            "added": "0.160.0",
+            "description": "HTTP keep-alive settings for the server.",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": true,
+                "description": "Set to false to disable HTTP keep-alives."
+              },
+              "idle_timeout": {
+                "type": "duration"
+              }
+            }
+          },
+          "response_headers": {
+            "type": "map",
+            "values": {
+              "type": "string"
+            },
+            "description": "Headers added to every response.",
+            "anyOf": [
+              {
+                "type": "array",
+                "added": "0.139.0",
+                "description": "The same pairs as a list of name/value entries.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "compression_algorithms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -3044,7 +4041,25 @@
             "type": "map",
             "values": {
               "type": "string"
-            }
+            },
+            "anyOf": [
+              {
+                "type": "array",
+                "added": "0.139.0",
+                "description": "The same pairs as a list of name/value entries.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
           },
           "external_labels": {
             "type": "map",
@@ -3057,6 +4072,58 @@
             "properties": {
               "insecure": {
                 "type": "bool"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "ca_file": {
+                "type": "string"
+              },
+              "cert_file": {
+                "type": "string"
+              },
+              "key_file": {
+                "type": "string"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
+                "type": "string"
               }
             }
           },
@@ -3117,6 +4184,16 @@
               "max_elapsed_time": {
                 "type": "duration",
                 "default": "300s"
+              },
+              "multiplier": {
+                "type": "number",
+                "default": 1.5,
+                "description": "Factor the backoff interval grows by after each retry."
+              },
+              "randomization_factor": {
+                "type": "number",
+                "default": 0.5,
+                "description": "Random jitter applied to each backoff interval (0-1)."
               }
             }
           },
@@ -3201,19 +4278,27 @@
             "type": "int"
           },
           "max_idle_conns": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.max_idle_conns in v0.160.0."
           },
           "max_idle_conns_per_host": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.max_idle_conns_per_host in v0.160.0."
           },
           "max_conns_per_host": {
             "type": "int"
           },
           "idle_conn_timeout": {
-            "type": "duration"
+            "type": "duration",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.idle_conn_timeout in v0.160.0."
           },
           "disable_keep_alives": {
-            "type": "bool"
+            "type": "bool",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.enabled: false in v0.160.0."
           },
           "http2_read_idle_timeout": {
             "type": "duration"
@@ -3229,6 +4314,35 @@
           },
           "protobuf_message": {
             "type": "object"
+          },
+          "force_attempt_http2": {
+            "type": "bool",
+            "default": true,
+            "added": "0.132.0",
+            "description": "Attempt HTTP/2 even with a custom dialer or TLS settings."
+          },
+          "keepalive": {
+            "type": "object",
+            "added": "0.160.0",
+            "description": "HTTP keep-alive settings for the client.",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": true,
+                "description": "Set to false to disable HTTP keep-alives."
+              },
+              "idle_conn_timeout": {
+                "type": "duration",
+                "default": "90s"
+              },
+              "max_idle_conns": {
+                "type": "int",
+                "default": 100
+              },
+              "max_idle_conns_per_host": {
+                "type": "int"
+              }
+            }
           }
         },
         "required": [
@@ -3300,7 +4414,14 @@
                   "items",
                   "bytes"
                 ],
-                "default": "requests"
+                "default": "requests",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "maxProperties": 0,
+                    "description": "The default sizer, as the collector writes it back in its effective configuration."
+                  }
+                ]
               },
               "block_on_overflow": {
                 "type": "bool",
@@ -3310,6 +4431,46 @@
               "storage": {
                 "type": "string",
                 "description": "ID of a storage extension (e.g. file_storage) backing a persistent queue; omit for in-memory."
+              },
+              "wait_for_result": {
+                "type": "bool",
+                "default": false,
+                "description": "Block incoming requests until they are exported. Not supported with a persistent queue."
+              },
+              "batch": {
+                "type": "object",
+                "description": "Batch requests taken from the queue before exporting.",
+                "properties": {
+                  "flush_timeout": {
+                    "type": "duration",
+                    "description": "Send a batch after this long regardless of its size."
+                  },
+                  "min_size": {
+                    "type": "int"
+                  },
+                  "max_size": {
+                    "type": "int"
+                  },
+                  "sizer": {
+                    "type": "string",
+                    "enum": [
+                      "items",
+                      "bytes"
+                    ],
+                    "description": "Defaults to the queue sizer.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "maxProperties": 0,
+                        "description": "The default sizer, as the collector writes it back in its effective configuration."
+                      }
+                    ]
+                  },
+                  "partition": {
+                    "type": "object",
+                    "description": "Batch per combination of client metadata keys."
+                  }
+                }
               }
             }
           },
@@ -3333,6 +4494,16 @@
                 "type": "duration",
                 "default": "300s",
                 "description": "Give up after this total elapsed time; 0 retries forever."
+              },
+              "multiplier": {
+                "type": "number",
+                "default": 1.5,
+                "description": "Factor the backoff interval grows by after each retry."
+              },
+              "randomization_factor": {
+                "type": "number",
+                "default": 0.5,
+                "description": "Random jitter applied to each backoff interval (0-1)."
               }
             }
           },
@@ -3355,6 +4526,49 @@
                 "type": "string"
               },
               "key_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
                 "type": "string"
               }
             }
@@ -3644,7 +4858,14 @@
                   "items",
                   "bytes"
                 ],
-                "default": "requests"
+                "default": "requests",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "maxProperties": 0,
+                    "description": "The default sizer, as the collector writes it back in its effective configuration."
+                  }
+                ]
               },
               "block_on_overflow": {
                 "type": "bool",
@@ -3654,6 +4875,46 @@
               "storage": {
                 "type": "string",
                 "description": "ID of a storage extension (e.g. file_storage) backing a persistent queue; omit for in-memory."
+              },
+              "wait_for_result": {
+                "type": "bool",
+                "default": false,
+                "description": "Block incoming requests until they are exported. Not supported with a persistent queue."
+              },
+              "batch": {
+                "type": "object",
+                "description": "Batch requests taken from the queue before exporting.",
+                "properties": {
+                  "flush_timeout": {
+                    "type": "duration",
+                    "description": "Send a batch after this long regardless of its size."
+                  },
+                  "min_size": {
+                    "type": "int"
+                  },
+                  "max_size": {
+                    "type": "int"
+                  },
+                  "sizer": {
+                    "type": "string",
+                    "enum": [
+                      "items",
+                      "bytes"
+                    ],
+                    "description": "Defaults to the queue sizer.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "maxProperties": 0,
+                        "description": "The default sizer, as the collector writes it back in its effective configuration."
+                      }
+                    ]
+                  },
+                  "partition": {
+                    "type": "object",
+                    "description": "Batch per combination of client metadata keys."
+                  }
+                }
               }
             }
           },
@@ -3677,6 +4938,16 @@
                 "type": "duration",
                 "default": "300s",
                 "description": "Give up after this total elapsed time; 0 retries forever."
+              },
+              "multiplier": {
+                "type": "number",
+                "default": 1.5,
+                "description": "Factor the backoff interval grows by after each retry."
+              },
+              "randomization_factor": {
+                "type": "number",
+                "default": 0.5,
+                "description": "Random jitter applied to each backoff interval (0-1)."
               }
             }
           },
@@ -3755,7 +5026,14 @@
                   "items",
                   "bytes"
                 ],
-                "default": "requests"
+                "default": "requests",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "maxProperties": 0,
+                    "description": "The default sizer, as the collector writes it back in its effective configuration."
+                  }
+                ]
               },
               "block_on_overflow": {
                 "type": "bool",
@@ -3765,6 +5043,46 @@
               "storage": {
                 "type": "string",
                 "description": "ID of a storage extension (e.g. file_storage) backing a persistent queue; omit for in-memory."
+              },
+              "wait_for_result": {
+                "type": "bool",
+                "default": false,
+                "description": "Block incoming requests until they are exported. Not supported with a persistent queue."
+              },
+              "batch": {
+                "type": "object",
+                "description": "Batch requests taken from the queue before exporting.",
+                "properties": {
+                  "flush_timeout": {
+                    "type": "duration",
+                    "description": "Send a batch after this long regardless of its size."
+                  },
+                  "min_size": {
+                    "type": "int"
+                  },
+                  "max_size": {
+                    "type": "int"
+                  },
+                  "sizer": {
+                    "type": "string",
+                    "enum": [
+                      "items",
+                      "bytes"
+                    ],
+                    "description": "Defaults to the queue sizer.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "maxProperties": 0,
+                        "description": "The default sizer, as the collector writes it back in its effective configuration."
+                      }
+                    ]
+                  },
+                  "partition": {
+                    "type": "object",
+                    "description": "Batch per combination of client metadata keys."
+                  }
+                }
               }
             }
           },
@@ -3788,6 +5106,16 @@
                 "type": "duration",
                 "default": "300s",
                 "description": "Give up after this total elapsed time; 0 retries forever."
+              },
+              "multiplier": {
+                "type": "number",
+                "default": 1.5,
+                "description": "Factor the backoff interval grows by after each retry."
+              },
+              "randomization_factor": {
+                "type": "number",
+                "default": 0.5,
+                "description": "Random jitter applied to each backoff interval (0-1)."
               }
             }
           },
@@ -3843,6 +5171,49 @@
                 "type": "string"
               },
               "key_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
                 "type": "string"
               }
             }
@@ -4056,19 +5427,27 @@
             "type": "int"
           },
           "max_idle_conns": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.max_idle_conns in v0.160.0."
           },
           "max_idle_conns_per_host": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.max_idle_conns_per_host in v0.160.0."
           },
           "max_conns_per_host": {
             "type": "int"
           },
           "idle_conn_timeout": {
-            "type": "duration"
+            "type": "duration",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.idle_conn_timeout in v0.160.0."
           },
           "disable_keep_alives": {
-            "type": "bool"
+            "type": "bool",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.enabled: false in v0.160.0."
           },
           "http2_read_idle_timeout": {
             "type": "duration"
@@ -4086,7 +5465,25 @@
             "type": "map",
             "values": {
               "type": "string"
-            }
+            },
+            "anyOf": [
+              {
+                "type": "array",
+                "added": "0.139.0",
+                "description": "The same pairs as a list of name/value entries.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
           },
           "timeout": {
             "type": "duration"
@@ -4106,6 +5503,49 @@
               },
               "key_file": {
                 "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
+                "type": "string"
               }
             }
           },
@@ -4114,6 +5554,35 @@
           },
           "password": {
             "type": "string"
+          },
+          "force_attempt_http2": {
+            "type": "bool",
+            "default": true,
+            "added": "0.132.0",
+            "description": "Attempt HTTP/2 even with a custom dialer or TLS settings."
+          },
+          "keepalive": {
+            "type": "object",
+            "added": "0.160.0",
+            "description": "HTTP keep-alive settings for the client.",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": true,
+                "description": "Set to false to disable HTTP keep-alives."
+              },
+              "idle_conn_timeout": {
+                "type": "duration",
+                "default": "90s"
+              },
+              "max_idle_conns": {
+                "type": "int",
+                "default": 100
+              },
+              "max_idle_conns_per_host": {
+                "type": "int"
+              }
+            }
           }
         }
       }
@@ -4192,7 +5661,14 @@
                   "items",
                   "bytes"
                 ],
-                "default": "requests"
+                "default": "requests",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "maxProperties": 0,
+                    "description": "The default sizer, as the collector writes it back in its effective configuration."
+                  }
+                ]
               },
               "block_on_overflow": {
                 "type": "bool",
@@ -4202,6 +5678,46 @@
               "storage": {
                 "type": "string",
                 "description": "ID of a storage extension (e.g. file_storage) backing a persistent queue; omit for in-memory."
+              },
+              "wait_for_result": {
+                "type": "bool",
+                "default": false,
+                "description": "Block incoming requests until they are exported. Not supported with a persistent queue."
+              },
+              "batch": {
+                "type": "object",
+                "description": "Batch requests taken from the queue before exporting.",
+                "properties": {
+                  "flush_timeout": {
+                    "type": "duration",
+                    "description": "Send a batch after this long regardless of its size."
+                  },
+                  "min_size": {
+                    "type": "int"
+                  },
+                  "max_size": {
+                    "type": "int"
+                  },
+                  "sizer": {
+                    "type": "string",
+                    "enum": [
+                      "items",
+                      "bytes"
+                    ],
+                    "description": "Defaults to the queue sizer.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "maxProperties": 0,
+                        "description": "The default sizer, as the collector writes it back in its effective configuration."
+                      }
+                    ]
+                  },
+                  "partition": {
+                    "type": "object",
+                    "description": "Batch per combination of client metadata keys."
+                  }
+                }
               }
             }
           },
@@ -4225,6 +5741,16 @@
                 "type": "duration",
                 "default": "300s",
                 "description": "Give up after this total elapsed time; 0 retries forever."
+              },
+              "multiplier": {
+                "type": "number",
+                "default": 1.5,
+                "description": "Factor the backoff interval grows by after each retry."
+              },
+              "randomization_factor": {
+                "type": "number",
+                "default": 0.5,
+                "description": "Random jitter applied to each backoff interval (0-1)."
               }
             }
           },
@@ -4238,7 +5764,9 @@
             "default": false
           },
           "max_idle_conns": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.max_idle_conns in v0.160.0."
           },
           "splunk_app_name": {
             "type": "string",
@@ -4261,6 +5789,49 @@
                 "type": "string"
               },
               "key_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
                 "type": "string"
               }
             }
@@ -4327,16 +5898,22 @@
             "type": "int"
           },
           "max_idle_conns_per_host": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.max_idle_conns_per_host in v0.160.0."
           },
           "max_conns_per_host": {
             "type": "int"
           },
           "idle_conn_timeout": {
-            "type": "duration"
+            "type": "duration",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.idle_conn_timeout in v0.160.0."
           },
           "disable_keep_alives": {
-            "type": "bool"
+            "type": "bool",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.enabled: false in v0.160.0."
           },
           "http2_read_idle_timeout": {
             "type": "duration"
@@ -4354,6 +5931,53 @@
             "type": "map",
             "values": {
               "type": "string"
+            },
+            "anyOf": [
+              {
+                "type": "array",
+                "added": "0.139.0",
+                "description": "The same pairs as a list of name/value entries.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "force_attempt_http2": {
+            "type": "bool",
+            "default": true,
+            "added": "0.132.0",
+            "description": "Attempt HTTP/2 even with a custom dialer or TLS settings."
+          },
+          "keepalive": {
+            "type": "object",
+            "added": "0.160.0",
+            "description": "HTTP keep-alive settings for the client.",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": true,
+                "description": "Set to false to disable HTTP keep-alives."
+              },
+              "idle_conn_timeout": {
+                "type": "duration",
+                "default": "90s"
+              },
+              "max_idle_conns": {
+                "type": "int",
+                "default": 100
+              },
+              "max_idle_conns_per_host": {
+                "type": "int"
+              }
             }
           }
         },
@@ -4394,6 +6018,108 @@
                 "type": "string"
               }
             }
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "tcp",
+              "tcp4",
+              "tcp6",
+              "unix"
+            ],
+            "default": "tcp"
+          },
+          "read_timeout": {
+            "type": "duration"
+          },
+          "read_header_timeout": {
+            "type": "duration"
+          },
+          "write_timeout": {
+            "type": "duration"
+          },
+          "keepalive": {
+            "type": "object",
+            "added": "0.160.0",
+            "description": "HTTP keep-alive settings for the server.",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": true,
+                "description": "Set to false to disable HTTP keep-alives."
+              },
+              "idle_timeout": {
+                "type": "duration"
+              }
+            }
+          },
+          "response_headers": {
+            "type": "map",
+            "values": {
+              "type": "string"
+            },
+            "description": "Headers added to every response.",
+            "anyOf": [
+              {
+                "type": "array",
+                "added": "0.139.0",
+                "description": "The same pairs as a list of name/value entries.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "compression_algorithms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "use_v2": {
+            "type": "bool",
+            "default": false,
+            "description": "Use the v2 health check, driven by component status."
+          },
+          "check_collector_pipeline": {
+            "type": "object",
+            "description": "Legacy pipeline check (v1 only).",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": false
+              },
+              "interval": {
+                "type": "string"
+              },
+              "exporter_failure_threshold": {
+                "type": "int"
+              }
+            }
+          },
+          "component_health": {
+            "type": "object",
+            "description": "v2: what counts as unhealthy."
+          },
+          "response_body": {
+            "type": "object",
+            "description": "Bodies for the healthy and unhealthy responses (v1)."
+          },
+          "http": {
+            "type": "object",
+            "description": "v2 HTTP server settings."
+          },
+          "grpc": {
+            "type": "object",
+            "description": "v2 gRPC server settings."
           }
         }
       }
@@ -4441,6 +6167,71 @@
           },
           "expvar": {
             "type": "object"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "tcp",
+              "tcp4",
+              "tcp6",
+              "unix"
+            ],
+            "default": "tcp"
+          },
+          "read_timeout": {
+            "type": "duration"
+          },
+          "read_header_timeout": {
+            "type": "duration"
+          },
+          "write_timeout": {
+            "type": "duration"
+          },
+          "keepalive": {
+            "type": "object",
+            "added": "0.160.0",
+            "description": "HTTP keep-alive settings for the server.",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": true,
+                "description": "Set to false to disable HTTP keep-alives."
+              },
+              "idle_timeout": {
+                "type": "duration"
+              }
+            }
+          },
+          "response_headers": {
+            "type": "map",
+            "values": {
+              "type": "string"
+            },
+            "description": "Headers added to every response.",
+            "anyOf": [
+              {
+                "type": "array",
+                "added": "0.139.0",
+                "description": "The same pairs as a list of name/value entries.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "compression_algorithms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
@@ -4588,6 +6379,49 @@
                 "type": "string"
               },
               "key_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
                 "type": "string"
               }
             }
@@ -5099,6 +6933,49 @@
               },
               "key_file": {
                 "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
+                "type": "string"
               }
             }
           },
@@ -5116,7 +6993,25 @@
             "type": "map",
             "values": {
               "type": "string"
-            }
+            },
+            "anyOf": [
+              {
+                "type": "array",
+                "added": "0.139.0",
+                "description": "The same pairs as a list of name/value entries.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
           },
           "sending_queue": {
             "type": "object",
@@ -5143,7 +7038,14 @@
                   "items",
                   "bytes"
                 ],
-                "default": "requests"
+                "default": "requests",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "maxProperties": 0,
+                    "description": "The default sizer, as the collector writes it back in its effective configuration."
+                  }
+                ]
               },
               "block_on_overflow": {
                 "type": "bool",
@@ -5153,6 +7055,46 @@
               "storage": {
                 "type": "string",
                 "description": "ID of a storage extension (e.g. file_storage) backing a persistent queue; omit for in-memory."
+              },
+              "wait_for_result": {
+                "type": "bool",
+                "default": false,
+                "description": "Block incoming requests until they are exported. Not supported with a persistent queue."
+              },
+              "batch": {
+                "type": "object",
+                "description": "Batch requests taken from the queue before exporting.",
+                "properties": {
+                  "flush_timeout": {
+                    "type": "duration",
+                    "description": "Send a batch after this long regardless of its size."
+                  },
+                  "min_size": {
+                    "type": "int"
+                  },
+                  "max_size": {
+                    "type": "int"
+                  },
+                  "sizer": {
+                    "type": "string",
+                    "enum": [
+                      "items",
+                      "bytes"
+                    ],
+                    "description": "Defaults to the queue sizer.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "maxProperties": 0,
+                        "description": "The default sizer, as the collector writes it back in its effective configuration."
+                      }
+                    ]
+                  },
+                  "partition": {
+                    "type": "object",
+                    "description": "Batch per combination of client metadata keys."
+                  }
+                }
               }
             }
           },
@@ -5176,6 +7118,16 @@
                 "type": "duration",
                 "default": "300s",
                 "description": "Give up after this total elapsed time; 0 retries forever."
+              },
+              "multiplier": {
+                "type": "number",
+                "default": 1.5,
+                "description": "Factor the backoff interval grows by after each retry."
+              },
+              "randomization_factor": {
+                "type": "number",
+                "default": 0.5,
+                "description": "Random jitter applied to each backoff interval (0-1)."
               }
             }
           },
@@ -5266,7 +7218,25 @@
             "type": "map",
             "values": {
               "type": "string"
-            }
+            },
+            "anyOf": [
+              {
+                "type": "array",
+                "added": "0.139.0",
+                "description": "The same pairs as a list of name/value entries.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
           },
           "tls": {
             "type": "object",
@@ -5275,6 +7245,55 @@
                 "type": "bool"
               },
               "ca_file": {
+                "type": "string"
+              },
+              "ca_pem": {
+                "type": "string"
+              },
+              "cert_pem": {
+                "type": "string"
+              },
+              "key_pem": {
+                "type": "string"
+              },
+              "include_system_ca_certs_pool": {
+                "type": "bool"
+              },
+              "min_version": {
+                "type": "string",
+                "examples": [
+                  "1.2"
+                ]
+              },
+              "max_version": {
+                "type": "string"
+              },
+              "cipher_suites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "curve_preferences": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "reload_interval": {
+                "type": "duration"
+              },
+              "cert_file": {
+                "type": "string"
+              },
+              "key_file": {
+                "type": "string"
+              },
+              "insecure_skip_verify": {
+                "type": "bool",
+                "default": false
+              },
+              "server_name_override": {
                 "type": "string"
               }
             }
@@ -5324,7 +7343,14 @@
                   "items",
                   "bytes"
                 ],
-                "default": "requests"
+                "default": "requests",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "maxProperties": 0,
+                    "description": "The default sizer, as the collector writes it back in its effective configuration."
+                  }
+                ]
               },
               "block_on_overflow": {
                 "type": "bool",
@@ -5334,6 +7360,46 @@
               "storage": {
                 "type": "string",
                 "description": "ID of a storage extension (e.g. file_storage) backing a persistent queue; omit for in-memory."
+              },
+              "wait_for_result": {
+                "type": "bool",
+                "default": false,
+                "description": "Block incoming requests until they are exported. Not supported with a persistent queue."
+              },
+              "batch": {
+                "type": "object",
+                "description": "Batch requests taken from the queue before exporting.",
+                "properties": {
+                  "flush_timeout": {
+                    "type": "duration",
+                    "description": "Send a batch after this long regardless of its size."
+                  },
+                  "min_size": {
+                    "type": "int"
+                  },
+                  "max_size": {
+                    "type": "int"
+                  },
+                  "sizer": {
+                    "type": "string",
+                    "enum": [
+                      "items",
+                      "bytes"
+                    ],
+                    "description": "Defaults to the queue sizer.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "maxProperties": 0,
+                        "description": "The default sizer, as the collector writes it back in its effective configuration."
+                      }
+                    ]
+                  },
+                  "partition": {
+                    "type": "object",
+                    "description": "Batch per combination of client metadata keys."
+                  }
+                }
               }
             }
           },
@@ -5357,6 +7423,16 @@
                 "type": "duration",
                 "default": "300s",
                 "description": "Give up after this total elapsed time; 0 retries forever."
+              },
+              "multiplier": {
+                "type": "number",
+                "default": 1.5,
+                "description": "Factor the backoff interval grows by after each retry."
+              },
+              "randomization_factor": {
+                "type": "number",
+                "default": 0.5,
+                "description": "Random jitter applied to each backoff interval (0-1)."
               }
             }
           },
@@ -5370,19 +7446,27 @@
             "type": "int"
           },
           "max_idle_conns": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.max_idle_conns in v0.160.0."
           },
           "max_idle_conns_per_host": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.max_idle_conns_per_host in v0.160.0."
           },
           "max_conns_per_host": {
             "type": "int"
           },
           "idle_conn_timeout": {
-            "type": "duration"
+            "type": "duration",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.idle_conn_timeout in v0.160.0."
           },
           "disable_keep_alives": {
-            "type": "bool"
+            "type": "bool",
+            "removed": "0.165.0",
+            "description": "Moved to keepalive.enabled: false in v0.160.0."
           },
           "http2_read_idle_timeout": {
             "type": "duration"
@@ -5404,6 +7488,35 @@
           },
           "profiles_endpoint": {
             "type": "string"
+          },
+          "force_attempt_http2": {
+            "type": "bool",
+            "default": true,
+            "added": "0.132.0",
+            "description": "Attempt HTTP/2 even with a custom dialer or TLS settings."
+          },
+          "keepalive": {
+            "type": "object",
+            "added": "0.160.0",
+            "description": "HTTP keep-alive settings for the client.",
+            "properties": {
+              "enabled": {
+                "type": "bool",
+                "default": true,
+                "description": "Set to false to disable HTTP keep-alives."
+              },
+              "idle_conn_timeout": {
+                "type": "duration",
+                "default": "90s"
+              },
+              "max_idle_conns": {
+                "type": "int",
+                "default": 100
+              },
+              "max_idle_conns_per_host": {
+                "type": "int"
+              }
+            }
           }
         },
         "required": [
