@@ -60,6 +60,8 @@ a table-driven case to `validate_test.go`. Every diagnostic needs a clear
 message, and a hint when there is an obvious fix. Errors mean the collector
 would reject the config; warnings mean it starts but something is off.
 
+A check the collector makes in a component's `Validate()` that a field schema cannot express, one field against another or against a default left in place, goes in `internal/validate/rules.go`, keyed by the component's current type name and gated on the collector versions that have it. Add a case to `TestComponentRules` and check it with `otelcol-contrib validate --config <file>` on the versions it names.
+
 **UI changes** — follow the Sluicio design guidelines: colors come from the
 tokens in `web/src/styles.css` (never hex in components), soft/ink pairs
 travel together, red only ever means broken, sentence case everywhere except

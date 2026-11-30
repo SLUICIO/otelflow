@@ -92,6 +92,10 @@ type validator struct {
 	// against defined and enabled extensions once the service section is
 	// known.
 	authRefs []authRef
+
+	// otlp_http exporters by ID, with the endpoints they set, checked
+	// against the signals of the pipelines that use them.
+	otlpHTTP map[string]otlpHTTPEndpoints
 }
 
 type authRef struct {
@@ -140,6 +144,7 @@ func ValidateWith(reg *registry.Registry, configYAML string, opts Options) Resul
 		connAsExporter: map[string]bool{},
 		connAsReceiver: map[string]bool{},
 		connNodes:      map[string]*yaml.Node{},
+		otlpHTTP:       map[string]otlpHTTPEndpoints{},
 	}
 	for _, k := range sectionKinds {
 		v.defined[k] = map[string]*yaml.Node{}
@@ -259,6 +264,7 @@ func (v *validator) checkComponentSection(section string, kind registry.Kind, no
 		if schema := v.schemaFor(comp); len(schema) > 0 {
 			v.checkAgainstSchema(schema, val, path)
 		}
+		v.checkComponentRules(kind, comp, key, val, path)
 		if kind == registry.KindReceiver || kind == registry.KindExporter {
 			v.collectAuthRefs(val, path)
 		}
@@ -583,6 +589,9 @@ func (v *validator) checkPipelineRefs(pipelineID, signal, role string, list *yam
 				continue
 			}
 			v.checkSignalSupport(kind, typeName, signal, pipelineID, item, path)
+			if kind == registry.KindExporter {
+				v.checkOTLPHTTPSignal(id, signal, pipelineID, item, path)
+			}
 		}
 	}
 	return len(list.Content) > 0

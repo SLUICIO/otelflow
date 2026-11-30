@@ -6532,10 +6532,7 @@
             },
             "description": "Used to add custom functionality to the HTTP client."
           }
-        },
-        "required": [
-          "endpoint"
-        ]
+        }
       }
     },
     {
@@ -8246,9 +8243,15 @@
             "type": "string",
             "enum": [
               "traceID",
-              "service"
+              "service",
+              "resource",
+              "metric",
+              "streamID",
+              "attributes",
+              "randomness"
             ],
-            "default": "traceID"
+            "default": "traceID",
+            "description": "What to route by. attributes routes by the attributes listed in routing_attributes."
           },
           "protocol": {
             "type": "object",
@@ -11653,10 +11656,7 @@
             },
             "description": "Used to add custom functionality to the HTTP client."
           }
-        },
-        "required": [
-          "endpoint"
-        ]
+        }
       }
     },
     {
