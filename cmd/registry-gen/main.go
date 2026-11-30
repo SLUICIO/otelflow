@@ -47,8 +47,12 @@ var repos = map[string]string{
 var componentDirRe = regexp.MustCompile(`^(receiver|processor|exporter|extension|connector)/([^/]+)/go\.mod$`)
 
 type metadataFile struct {
-	Type   string `yaml:"type"`
-	Status struct {
+	Type string `yaml:"type"`
+	// DeprecatedType is the old name a renamed component still registers as
+	// a deprecated alias (mdatagen generates metadata.DeprecatedType from it,
+	// and the factory passes that to WithDeprecatedTypeAlias).
+	DeprecatedType string `yaml:"deprecated_type"`
+	Status         struct {
 		Class     string              `yaml:"class"`
 		Stability map[string][]string `yaml:"stability"`
 	} `yaml:"status"`
@@ -67,6 +71,7 @@ type genComponent struct {
 	Added         string       `json:"added"`
 	Removed       string       `json:"removed,omitempty"`
 	RenamedTo     string       `json:"renamedTo,omitempty"`
+	RenamedIn     string       `json:"renamedIn,omitempty"`
 	Stability     string       `json:"stability"`
 	Distributions []string     `json:"distributions"`
 	DocsURL       string       `json:"docsUrl"`
@@ -169,9 +174,15 @@ func main() {
 		// sql_server). Detect by comparing the earliest readable metadata
 		// with the latest, then walk every supported version to emit one
 		// correctly-gated component per segment of the rename chain.
+		//
+		// Since v0.144.0 a rename usually keeps the old name registered as
+		// a deprecated alias, which the collector accepts (with a warning)
+		// until the component's maintainers drop it. The old name's entry is
+		// renamed in the version the new name appears and removed only in
+		// the first version that no longer registers the alias.
 		if firstMeta, ferr := fetchEarliestMetadata(src.repo, dirKey, present); ferr == nil &&
 			firstMeta.Type != "" && firstMeta.Type != meta.Type {
-			segs := typeSegments(src.repo, dirKey, kind, present, added)
+			segs, aliases := typeSegments(src.repo, dirKey, kind, present, added)
 			for i, seg := range segs {
 				c := genComponent{
 					Type: seg.typ, Kind: kind,
@@ -184,9 +195,10 @@ func main() {
 					c.Added = added // the directory predates readable metadata
 				}
 				if i < len(segs)-1 {
-					c.Removed = segs[i+1].from
 					c.RenamedTo = segs[i+1].typ
-					log.Printf("rename detected: %s %s → %s at v%s", dirKey, seg.typ, segs[i+1].typ, segs[i+1].from)
+					c.RenamedIn = segs[i+1].from
+					c.Removed = aliasEnd(seg.typ, c.RenamedIn, present, aliases)
+					log.Printf("rename detected: %s %s → %s at v%s, alias until %q", dirKey, seg.typ, c.RenamedTo, c.RenamedIn, c.Removed)
 				}
 				comps = append(comps, c)
 			}
@@ -267,9 +279,11 @@ type typeSegment struct {
 
 // typeSegments walks every supported version the directory is present at and
 // records each type the metadata declares, in order. Unreadable or
-// type-less metadata (old formats) is skipped.
-func typeSegments(repo, dirKey, kind string, present map[string]bool, added string) []typeSegment {
+// type-less metadata (old formats) is skipped. It also returns, per version
+// after the first rename, the deprecated alias the component registers.
+func typeSegments(repo, dirKey, kind string, present map[string]bool, added string) ([]typeSegment, map[string]string) {
 	var segs []typeSegment
+	aliases := map[string]string{}
 	for _, v := range versions {
 		if registry.CompareVersions(v, added) < 0 || !present[v] {
 			continue
@@ -278,15 +292,63 @@ func typeSegments(repo, dirKey, kind string, present map[string]bool, added stri
 		if err != nil || meta.Type == "" {
 			continue
 		}
-		if len(segs) > 0 && segs[len(segs)-1].typ == meta.Type {
-			continue
+		if len(segs) == 0 || segs[len(segs)-1].typ != meta.Type {
+			signals, connects, stability := interpretStability(kind, meta.Status.Stability)
+			segs = append(segs, typeSegment{typ: meta.Type, from: v, signals: signals, connects: connects, stability: stability})
 		}
-		signals, connects, stability := interpretStability(kind, meta.Status.Stability)
-		segs = append(segs, typeSegment{typ: meta.Type, from: v, signals: signals, connects: connects, stability: stability})
+		if len(segs) > 1 {
+			aliases[v] = deprecatedAlias(repo, v, dirKey, meta)
+		}
 	}
-	return segs
+	return segs, aliases
 }
 
+// factoryAliasRe matches an alias passed literally to the factory, as
+// renames between v0.144.0 and v0.147.0 did before metadata.yaml gained
+// deprecated_type (e.g. xexporter.WithDeprecatedTypeAlias(component.MustNewType("otlp"))).
+var factoryAliasRe = regexp.MustCompile(`WithDeprecatedTypeAlias\(component\.MustNewType\("([^"]+)"\)\)`)
+
+// aliasesSince is the first collector release with deprecated type aliases
+// (WithDeprecatedTypeAlias, open-telemetry/opentelemetry-collector#14349).
+const aliasesSince = "0.144.0"
+
+// deprecatedAlias returns the old type name the component registers as a
+// deprecated alias at the given version, or "".
+func deprecatedAlias(repo, version, dirKey string, meta *metadataFile) string {
+	if registry.CompareVersions(version, aliasesSince) < 0 {
+		return ""
+	}
+	if meta.DeprecatedType != "" {
+		return meta.DeprecatedType
+	}
+	for _, tag := range tagCandidates(version) {
+		body, err := fetchRaw(repo, tag, dirKey+"/factory.go")
+		if err != nil {
+			continue
+		}
+		if m := factoryAliasRe.FindSubmatch(body); m != nil {
+			return string(m[1])
+		}
+		return ""
+	}
+	return ""
+}
+
+// aliasEnd returns the first supported version from renamedIn on in which
+// the old type name is no longer accepted: the directory is gone or it no
+// longer registers the name as its deprecated alias. "" means the alias
+// still exists in the newest supported version.
+func aliasEnd(oldType, renamedIn string, present map[string]bool, aliases map[string]string) string {
+	for _, v := range versions {
+		if registry.CompareVersions(v, renamedIn) < 0 {
+			continue
+		}
+		if !present[v] || aliases[v] != oldType {
+			return v
+		}
+	}
+	return ""
+}
 
 // availability derives added/removed from the presence set, relative to the
 // supported version list. removed is the first supported version where the
@@ -403,16 +465,7 @@ func listComponentDirs(repo, tag string) ([]string, error) {
 }
 
 func fetchMetadata(repo, tag, dirKey string) (*metadataFile, error) {
-	url := fmt.Sprintf("https://raw.githubusercontent.com/%s/%s/%s/metadata.yaml", repo, tag, dirKey)
-	resp, err := httpClient.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
-	}
-	body, err := io.ReadAll(resp.Body)
+	body, err := fetchRaw(repo, tag, dirKey+"/metadata.yaml")
 	if err != nil {
 		return nil, err
 	}
@@ -421,6 +474,19 @@ func fetchMetadata(repo, tag, dirKey string) (*metadataFile, error) {
 		return nil, err
 	}
 	return &meta, nil
+}
+
+func fetchRaw(repo, tag, path string) ([]byte, error) {
+	url := fmt.Sprintf("https://raw.githubusercontent.com/%s/%s/%s", repo, tag, path)
+	resp, err := httpClient.Get(url)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
+	}
+	return io.ReadAll(resp.Body)
 }
 
 func getJSON(url string, v any) error {

@@ -35,6 +35,10 @@ type Connection struct {
 	To   string `json:"to"`
 }
 
+// Component is one component type. A renamed type has RenamedTo and
+// RenamedIn, the version the new name first appears in; its Removed can be
+// later, because the collector accepts the old name as a deprecated alias
+// until then.
 type Component struct {
 	Type          string          `json:"type"`
 	Kind          Kind            `json:"kind"`
@@ -44,6 +48,7 @@ type Component struct {
 	Deprecated    string          `json:"deprecated,omitempty"`
 	Removed       string          `json:"removed,omitempty"`
 	RenamedTo     string          `json:"renamedTo,omitempty"`
+	RenamedIn     string          `json:"renamedIn,omitempty"`
 	Stability     string          `json:"stability"`
 	Distributions []string        `json:"distributions,omitempty"`
 	DocsURL       string          `json:"docsUrl,omitempty"`
@@ -87,6 +92,11 @@ func Load() (*Registry, error) {
 	merged := make([]Component, 0, len(generated.Components))
 	seen := map[string]bool{}
 	for _, g := range generated.Components {
+		// A renamed type that the collector still accepts under its old
+		// name is deprecated from the rename on.
+		if g.RenamedTo != "" && g.Deprecated == "" {
+			g.Deprecated = g.RenamedIn
+		}
 		key := string(Kind(g.Kind)) + ":" + g.Type
 		seen[key] = true
 		// The contrib distribution includes every core component.
@@ -98,7 +108,9 @@ func Load() (*Registry, error) {
 			// contributes everything humans wrote.
 			g.Description = c.Description
 			g.Schema = c.Schema
-			g.Deprecated = c.Deprecated
+			if c.Deprecated != "" {
+				g.Deprecated = c.Deprecated
+			}
 			if c.Stability == "deprecated" {
 				g.Stability = "deprecated"
 			}
@@ -156,7 +168,7 @@ func reconcileRenames(merged []Component, curatedIdx map[string]*Component) []Co
 		}
 		newKey := string(m.Kind) + ":" + m.RenamedTo
 		oldKey := string(m.Kind) + ":" + m.Type
-		if c, ok := curatedIdx[newKey]; ok && c.Added != "" && CompareVersions(c.Added, m.Removed) < 0 {
+		if c, ok := curatedIdx[newKey]; ok && c.Added != "" && CompareVersions(c.Added, m.RenamedInVersion()) < 0 {
 			// Metadata correction, not a real rename.
 			fixAdded[newKey] = m.Added
 			drop[oldKey] = true
@@ -237,6 +249,27 @@ func (c *Component) AvailableIn(version string) bool {
 		return false
 	}
 	return true
+}
+
+// RenamedInVersion returns the version the component's type was renamed in,
+// or "" when it was not renamed. Data without renamedIn predates the
+// deprecated alias model: the rename and the removal coincide.
+func (c *Component) RenamedInVersion() string {
+	if c.RenamedTo == "" {
+		return ""
+	}
+	if c.RenamedIn != "" {
+		return c.RenamedIn
+	}
+	return c.Removed
+}
+
+// AliasIn reports whether, in the given version, the component's type is an
+// old name the collector accepts only as a deprecated alias of RenamedTo.
+// Such a type validates, but new configurations should use the new name.
+func (c *Component) AliasIn(version string) bool {
+	r := c.RenamedInVersion()
+	return r != "" && CompareVersions(version, r) >= 0 && c.AvailableIn(version)
 }
 
 // DeprecatedIn reports whether the component is deprecated (but still

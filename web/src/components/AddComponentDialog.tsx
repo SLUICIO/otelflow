@@ -95,6 +95,9 @@ export function AddComponentDialog({ initialKind, initialPipeline, version, dist
     const q = query.trim().toLowerCase()
     return components
       .filter((c) => c.kind === kind)
+      // An old name the collector still accepts as a deprecated alias is
+      // not offered: new components should use the name it was renamed to.
+      .filter((c) => !(c.available && c.isDeprecated && c.renamedTo))
       .filter(supportsSignal)
       .filter((c) => !q || c.type.includes(q) || c.description.toLowerCase().includes(q))
       .sort((a, b) => Number(b.available) - Number(a.available) || a.type.localeCompare(b.type))

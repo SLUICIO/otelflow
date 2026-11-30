@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-27T16:24:26Z",
+ "generatedAt": "2026-11-30T12:23:42Z",
  "source": "Derived from the Apache-2.0 licensed repositories open-telemetry/opentelemetry-collector and open-telemetry/opentelemetry-collector-contrib.",
  "versions": [
   "0.70.0",
@@ -183,8 +183,8 @@
     }
    ],
    "added": "0.102.1",
-   "removed": "0.162.0",
    "renamedTo": "grafana_cloud",
+   "renamedIn": "0.162.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -217,8 +217,8 @@
     }
    ],
    "added": "0.146.0",
-   "removed": "0.157.0",
    "renamedTo": "metrics_as_logs",
+   "renamedIn": "0.157.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -267,8 +267,8 @@
     }
    ],
    "added": "0.109.0",
-   "removed": "0.152.0",
    "renamedTo": "otlp_json",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -317,8 +317,8 @@
     }
    ],
    "added": "0.102.1",
-   "removed": "0.152.0",
    "renamedTo": "round_robin",
+   "renamedIn": "0.152.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -375,8 +375,8 @@
     }
    ],
    "added": "0.77.0",
-   "removed": "0.152.0",
    "renamedTo": "service_graph",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -429,8 +429,8 @@
     }
    ],
    "added": "0.115.1",
-   "removed": "0.146.0",
    "renamedTo": "signal_to_metrics",
+   "renamedIn": "0.146.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -463,8 +463,8 @@
     }
    ],
    "added": "0.140.0",
-   "removed": "0.152.0",
    "renamedTo": "slow_sql",
+   "renamedIn": "0.152.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -497,8 +497,8 @@
     }
    ],
    "added": "0.77.0",
-   "removed": "0.152.0",
    "renamedTo": "span_metrics",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -681,8 +681,8 @@
     "logs"
    ],
    "added": "0.127.0",
-   "removed": "0.152.0",
    "renamedTo": "azure_blob",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -698,8 +698,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.166.0",
    "renamedTo": "azure_data_explorer",
+   "renamedIn": "0.166.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -715,8 +715,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.159.0",
    "renamedTo": "azure_monitor",
+   "renamedIn": "0.159.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -743,8 +743,8 @@
     "metrics"
    ],
    "added": "0.120.0",
-   "removed": "0.152.0",
    "renamedTo": "bmc_helix",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -848,6 +848,7 @@
    "added": "0.77.0",
    "removed": "0.80.0",
    "renamedTo": "dataset",
+   "renamedIn": "0.80.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -1023,8 +1024,8 @@
     "logs"
    ],
    "added": "0.140.0",
-   "removed": "0.152.0",
    "renamedTo": "google_cloud_storage",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -1064,8 +1065,8 @@
     "logs"
    ],
    "added": "0.90.1",
-   "removed": "0.152.0",
    "renamedTo": "honeycomb_marker",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -1183,8 +1184,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.157.0",
    "renamedTo": "load_balancing",
+   "renamedIn": "0.157.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -1347,8 +1348,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.146.0",
    "renamedTo": "otlp_grpc",
+   "renamedIn": "0.146.0",
    "stability": "stable",
    "distributions": [
     "core"
@@ -1394,8 +1395,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.146.0",
    "renamedTo": "otlp_http",
+   "renamedIn": "0.146.0",
    "stability": "stable",
    "distributions": [
     "core"
@@ -1451,8 +1452,8 @@
     "metrics"
    ],
    "added": "0.70.0",
-   "removed": "0.157.0",
    "renamedTo": "prometheus_remote_write",
+   "renamedIn": "0.157.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -1587,6 +1588,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "splunk_hec",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -1734,8 +1736,8 @@
    "type": "azureauth",
    "kind": "extension",
    "added": "0.127.0",
-   "removed": "0.152.0",
    "renamedTo": "azure_auth",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -1756,8 +1758,8 @@
    "type": "basicauth",
    "kind": "extension",
    "added": "0.70.0",
-   "removed": "0.166.0",
    "renamedTo": "basic_auth",
+   "renamedIn": "0.166.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -1788,8 +1790,8 @@
    "type": "cgroupruntime",
    "kind": "extension",
    "added": "0.115.1",
-   "removed": "0.152.0",
    "renamedTo": "cgroup_runtime",
+   "renamedIn": "0.152.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -1841,8 +1843,8 @@
    "type": "googleclientauth",
    "kind": "extension",
    "added": "0.102.1",
-   "removed": "0.164.0",
    "renamedTo": "google_client_auth",
+   "renamedIn": "0.164.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -1895,6 +1897,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "http_forwarder",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -2156,8 +2159,8 @@
     "metrics"
    ],
    "added": "0.70.0",
-   "removed": "0.157.0",
    "renamedTo": "cumulative_to_delta",
+   "renamedIn": "0.157.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -2225,8 +2228,8 @@
     "metrics"
    ],
    "added": "0.96.0",
-   "removed": "0.158.0",
    "renamedTo": "delta_to_cumulative",
+   "renamedIn": "0.158.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -2240,8 +2243,8 @@
     "metrics"
    ],
    "added": "0.70.0",
-   "removed": "0.158.0",
    "renamedTo": "delta_to_rate",
+   "renamedIn": "0.158.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -2300,6 +2303,7 @@
    "added": "0.70.0",
    "removed": "0.115.1",
    "renamedTo": "metricsgeneration",
+   "renamedIn": "0.115.1",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -2343,6 +2347,7 @@
    "added": "0.152.0",
    "removed": "0.157.0",
    "renamedTo": "gen_ai_normalizer",
+   "renamedIn": "0.157.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -2444,8 +2449,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.146.0",
    "renamedTo": "k8s_attributes",
+   "renamedIn": "0.146.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -2472,8 +2477,8 @@
     "logs"
    ],
    "added": "0.109.0",
-   "removed": "0.152.0",
    "renamedTo": "log_dedup",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -2569,8 +2574,8 @@
     "metrics"
    ],
    "added": "0.120.0",
-   "removed": "0.152.0",
    "renamedTo": "metric_start_time",
+   "renamedIn": "0.152.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -2584,8 +2589,8 @@
     "metrics"
    ],
    "added": "0.70.0",
-   "removed": "0.152.0",
    "renamedTo": "metrics_transform",
+   "renamedIn": "0.152.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -2647,6 +2652,7 @@
    "added": "0.158.0",
    "removed": "0.162.0",
    "renamedTo": "queue_batch",
+   "renamedIn": "0.162.0",
    "stability": "development",
    "distributions": [
     "core"
@@ -2738,8 +2744,8 @@
     "logs"
    ],
    "added": "0.80.0",
-   "removed": "0.157.0",
    "renamedTo": "resource_detection",
+   "renamedIn": "0.157.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -2757,6 +2763,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "resourcedetection",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -2774,6 +2781,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "resource",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -2899,8 +2907,8 @@
     "traces"
    ],
    "added": "0.152.0",
-   "removed": "0.157.0",
    "renamedTo": "span_pruning",
+   "renamedIn": "0.157.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -3042,6 +3050,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "active_directory_ds",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -3070,6 +3079,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "aerospike",
+   "renamedIn": "0.80.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -3111,6 +3121,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "apache",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -3124,8 +3135,8 @@
     "metrics"
    ],
    "added": "0.80.0",
-   "removed": "0.157.0",
    "renamedTo": "apache_spark",
+   "renamedIn": "0.157.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -3182,8 +3193,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.157.0",
    "renamedTo": "aws_cloudwatch",
+   "renamedIn": "0.157.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -3253,6 +3264,7 @@
    "added": "0.140.0",
    "removed": "0.152.0",
    "renamedTo": "aws_lambda",
+   "renamedIn": "0.152.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -3266,8 +3278,8 @@
     "traces"
    ],
    "added": "0.102.1",
-   "removed": "0.162.0",
    "renamedTo": "aws_s3",
+   "renamedIn": "0.162.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -3351,8 +3363,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.152.0",
    "renamedTo": "azure_blob",
+   "renamedIn": "0.152.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -3367,8 +3379,8 @@
     "logs"
    ],
    "added": "0.80.0",
-   "removed": "0.146.0",
    "renamedTo": "azure_event_hub",
+   "renamedIn": "0.146.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -3385,6 +3397,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "azureeventhub",
+   "renamedIn": "0.80.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -3398,8 +3411,8 @@
     "metrics"
    ],
    "added": "0.77.0",
-   "removed": "0.152.0",
    "renamedTo": "azure_monitor",
+   "renamedIn": "0.152.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -3429,6 +3442,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "bigip",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -3467,6 +3481,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "chrony",
+   "renamedIn": "0.80.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -3493,8 +3508,8 @@
     "metrics"
    ],
    "added": "0.140.0",
-   "removed": "0.152.0",
    "renamedTo": "cisco_os",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -3535,8 +3550,8 @@
     "metrics"
    ],
    "added": "0.70.0",
-   "removed": "0.152.0",
    "renamedTo": "cloud_foundry",
+   "renamedIn": "0.152.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -3578,6 +3593,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "couchdb",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -3631,6 +3647,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "docker_stats",
+   "renamedIn": "0.80.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -3659,6 +3676,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "elasticsearch",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -3685,8 +3703,8 @@
     "logs"
    ],
    "added": "0.120.0",
-   "removed": "0.157.0",
    "renamedTo": "envoy_als",
+   "renamedIn": "0.157.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -3712,6 +3730,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "expvar",
+   "renamedIn": "0.80.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -3779,8 +3798,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.152.0",
    "renamedTo": "file_log",
+   "renamedIn": "0.152.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -3794,8 +3813,8 @@
     "metrics"
    ],
    "added": "0.77.0",
-   "removed": "0.152.0",
    "renamedTo": "file_stats",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -3822,8 +3841,8 @@
     "metrics"
    ],
    "added": "0.80.0",
-   "removed": "0.157.0",
    "renamedTo": "flink_metrics",
+   "renamedIn": "0.157.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -3839,6 +3858,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "flinkmetrics",
+   "renamedIn": "0.80.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -3865,8 +3885,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.152.0",
    "renamedTo": "fluent_forward",
+   "renamedIn": "0.152.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -3988,8 +4008,8 @@
     "metrics"
    ],
    "added": "0.70.0",
-   "removed": "0.152.0",
    "renamedTo": "google_cloud_spanner",
+   "renamedIn": "0.152.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -4018,6 +4038,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "haproxy",
+   "renamedIn": "0.80.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -4045,8 +4066,8 @@
     "metrics"
    ],
    "added": "0.70.0",
-   "removed": "0.152.0",
    "renamedTo": "host_metrics",
+   "renamedIn": "0.152.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -4073,8 +4094,8 @@
     "metrics"
    ],
    "added": "0.80.0",
-   "removed": "0.152.0",
    "renamedTo": "http_check",
+   "renamedIn": "0.152.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -4090,6 +4111,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "httpcheck",
+   "renamedIn": "0.80.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -4129,8 +4151,8 @@
     "metrics"
    ],
    "added": "0.140.0",
-   "removed": "0.160.0",
    "renamedTo": "icmp_check",
+   "renamedIn": "0.160.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -4159,6 +4181,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "iis",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -4279,8 +4302,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.152.0",
    "renamedTo": "k8s_objects",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -4322,8 +4345,8 @@
     "metrics"
    ],
    "added": "0.80.0",
-   "removed": "0.152.0",
    "renamedTo": "kafka_metrics",
+   "renamedIn": "0.152.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -4336,6 +4359,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "kafkametrics",
+   "renamedIn": "0.80.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -4362,8 +4386,8 @@
     "metrics"
    ],
    "added": "0.80.0",
-   "removed": "0.152.0",
    "renamedTo": "kubelet_stats",
+   "renamedIn": "0.152.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -4376,6 +4400,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "kubeletstats",
+   "renamedIn": "0.80.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -4429,8 +4454,8 @@
     "logs"
    ],
    "added": "0.146.0",
-   "removed": "0.152.0",
    "renamedTo": "macos_unified_logging",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -4459,6 +4484,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "memcached",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -4475,6 +4501,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "mongodbatlas",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -4516,8 +4543,8 @@
     "logs"
    ],
    "added": "0.80.0",
-   "removed": "0.146.0",
    "renamedTo": "mongodb_atlas",
+   "renamedIn": "0.146.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -4533,6 +4560,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "mongodb",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -4561,6 +4589,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "mysql",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -4587,8 +4616,8 @@
     "logs"
    ],
    "added": "0.96.0",
-   "removed": "0.152.0",
    "renamedTo": "named_pipe",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -4645,6 +4674,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "nginx",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -4688,6 +4718,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "nsxt",
+   "renamedIn": "0.80.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -4744,6 +4775,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "oracledb",
+   "renamedIn": "0.80.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -4817,8 +4849,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.157.0",
    "renamedTo": "otlp_json_file",
+   "renamedIn": "0.157.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -4860,6 +4892,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "postgresql",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -4936,8 +4969,8 @@
     "metrics"
    ],
    "added": "0.115.1",
-   "removed": "0.152.0",
    "renamedTo": "prometheus_remote_write",
+   "renamedIn": "0.152.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -5007,6 +5040,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "rabbitmq",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -5063,6 +5097,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "redis",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -5091,6 +5126,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "riak",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -5119,6 +5155,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "saphana",
+   "renamedIn": "0.80.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -5201,6 +5238,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "snowflake",
+   "renamedIn": "0.80.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -5254,8 +5292,8 @@
     "metrics"
    ],
    "added": "0.80.0",
-   "removed": "0.157.0",
    "renamedTo": "splunk_enterprise",
+   "renamedIn": "0.157.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -5298,8 +5336,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.159.0",
    "renamedTo": "sql_query",
+   "renamedIn": "0.159.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -5313,8 +5351,8 @@
     "metrics"
    ],
    "added": "0.80.0",
-   "removed": "0.163.0",
    "renamedTo": "sql_server",
+   "renamedIn": "0.163.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -5330,6 +5368,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "sqlserver",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -5356,8 +5395,8 @@
     "metrics"
    ],
    "added": "0.80.0",
-   "removed": "0.152.0",
    "renamedTo": "ssh_check",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -5373,6 +5412,7 @@
    "added": "0.77.0",
    "removed": "0.80.0",
    "renamedTo": "sshcheck",
+   "renamedIn": "0.80.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -5464,8 +5504,8 @@
     "metrics"
    ],
    "added": "0.127.0",
-   "removed": "0.152.0",
    "renamedTo": "tcp_check",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -5479,8 +5519,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.152.0",
    "renamedTo": "tcp_log",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -5507,8 +5547,8 @@
     "metrics"
    ],
    "added": "0.115.1",
-   "removed": "0.152.0",
    "renamedTo": "tls_check",
+   "renamedIn": "0.152.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -5535,8 +5575,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.152.0",
    "renamedTo": "udp_log",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -5565,6 +5605,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "vcenter",
+   "renamedIn": "0.80.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -5620,8 +5661,8 @@
     "logs"
    ],
    "added": "0.77.0",
-   "removed": "0.157.0",
    "renamedTo": "webhook_event",
+   "renamedIn": "0.157.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -5674,8 +5715,8 @@
     "logs"
    ],
    "added": "0.70.0",
-   "removed": "0.152.0",
    "renamedTo": "windows_event_log",
+   "renamedIn": "0.152.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -5689,8 +5730,8 @@
     "metrics"
    ],
    "added": "0.70.0",
-   "removed": "0.160.0",
    "renamedTo": "windows_perf_counters",
+   "renamedIn": "0.160.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -5704,8 +5745,8 @@
     "metrics"
    ],
    "added": "0.127.0",
-   "removed": "0.157.0",
    "renamedTo": "windows_service",
+   "renamedIn": "0.157.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -5732,8 +5773,8 @@
     "metrics"
    ],
    "added": "0.140.0",
-   "removed": "0.152.0",
    "renamedTo": "yang_grpc",
+   "renamedIn": "0.152.0",
    "stability": "development",
    "distributions": [
     "contrib"
@@ -5762,6 +5803,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "zipkin",
+   "renamedIn": "0.80.0",
    "stability": "beta",
    "distributions": [
     "contrib"
@@ -5790,6 +5832,7 @@
    "added": "0.70.0",
    "removed": "0.80.0",
    "renamedTo": "zookeeper",
+   "renamedIn": "0.80.0",
    "stability": "development",
    "distributions": [
     "contrib"

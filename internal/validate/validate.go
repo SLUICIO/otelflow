@@ -244,13 +244,20 @@ func (v *validator) checkComponentSection(section string, kind registry.Kind, no
 				path, key,
 				"It ships in the contrib distribution — switch the distribution selector, or use a collector build that includes it.")
 		}
-		if comp.DeprecatedIn(v.version) {
+		if comp.AliasIn(v.version) {
+			// The collector resolves the old name to the renamed component
+			// and logs a deprecation warning, so this is not an error yet.
+			v.addWithFix(SevWarning,
+				fmt.Sprintf("The %s '%s' was renamed to '%s' in v%s; v%s still accepts the old name as a deprecated alias.",
+					kind, typeName, comp.RenamedTo, comp.RenamedInVersion(), v.version),
+				path, key, aliasHint(comp), renameFix(section, id, typeName, comp))
+		} else if comp.DeprecatedIn(v.version) {
 			v.addWithFix(SevWarning,
 				fmt.Sprintf("The %s '%s' is deprecated since v%s.", kind, typeName, comp.Deprecated),
 				path, key, removalHint(comp), renameFix(section, id, typeName, comp))
 		}
-		if len(comp.Schema) > 0 {
-			v.checkAgainstSchema(comp.Schema, val, path)
+		if schema := v.schemaFor(comp); len(schema) > 0 {
+			v.checkAgainstSchema(schema, val, path)
 		}
 		if kind == registry.KindReceiver || kind == registry.KindExporter {
 			v.collectAuthRefs(val, path)
@@ -311,10 +318,30 @@ func (v *validator) checkAuthReferences() {
 	}
 }
 
+// schemaFor returns the schema to check a component's configuration
+// against. A deprecated alias is the renamed component under its old name,
+// so it takes the new name's configuration.
+func (v *validator) schemaFor(comp *registry.Component) json.RawMessage {
+	if comp.AliasIn(v.version) {
+		if n := v.reg.Find(comp.Kind, comp.RenamedTo); n != nil && n.AvailableIn(v.version) && len(n.Schema) > 0 {
+			return n.Schema
+		}
+	}
+	return comp.Schema
+}
+
+// aliasHint tells how long a deprecated alias is accepted.
+func aliasHint(c *registry.Component) string {
+	if c.Removed != "" {
+		return fmt.Sprintf("Rename it to '%s': v%s no longer accepts '%s'.", c.RenamedTo, c.Removed, c.Type)
+	}
+	return fmt.Sprintf("Rename it to '%s': a later collector release will stop accepting '%s'.", c.RenamedTo, c.Type)
+}
+
 // removalHint suggests the replacement for well-known deprecations.
 func removalHint(c *registry.Component) string {
 	if c.RenamedTo != "" {
-		return fmt.Sprintf("It was renamed to '%s' in v%s — update the type name.", c.RenamedTo, c.Removed)
+		return fmt.Sprintf("It was renamed to '%s' in v%s — update the type name.", c.RenamedTo, c.RenamedInVersion())
 	}
 	switch {
 	case c.Kind == registry.KindExporter && c.Type == "logging":
@@ -347,7 +374,7 @@ func (v *validator) unknownTypeHint(kind registry.Kind, typeName string) string 
 	// Otherwise suggest the closest known type of this kind.
 	best, bestDist := "", 3
 	for _, c := range v.reg.Components {
-		if c.Kind != kind || !c.AvailableIn(v.version) {
+		if c.Kind != kind || !c.AvailableIn(v.version) || c.AliasIn(v.version) {
 			continue
 		}
 		if d := levenshtein(typeName, c.Type); d < bestDist {

@@ -69,8 +69,13 @@ function summary(c: CatalogComponent) {
 
 async function catalog(version: string, distribution: string): Promise<CatalogComponent[]> {
   const comps = (await components(assetDir, version)) as CatalogComponent[]
+  // An old name the collector still accepts as a deprecated alias is not
+  // offered: configurations should use the name it was renamed to.
   return comps.filter(
-    (c) => c.available && (!c.distributions || c.distributions.includes(distribution)),
+    (c) =>
+      c.available &&
+      !(c.isDeprecated && c.renamedTo) &&
+      (!c.distributions || c.distributions.includes(distribution)),
   )
 }
 

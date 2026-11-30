@@ -38,6 +38,8 @@ export interface Component {
   added: string
   deprecated?: string
   removed?: string
+  renamedTo?: string
+  renamedIn?: string
   stability: string
   distributions?: string[]
   docsUrl?: string

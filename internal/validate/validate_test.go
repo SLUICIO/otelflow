@@ -367,10 +367,10 @@ service:
 `,
 		},
 		{
-			name:    "renamed type flagged at new versions",
+			name:    "renamed type flagged as a deprecated alias at new versions",
 			version: "0.157.0",
-			valid:   false,
-			want:    "It was renamed to 'otlp_http' in v0.146.0",
+			valid:   true,
+			want:    "warning: The exporter 'otlphttp' was renamed to 'otlp_http' in v0.146.0; v0.157.0 still accepts the old name",
 			config: `
 receivers:
   otlp:
@@ -866,7 +866,8 @@ service:
 
 func TestRenameChains(t *testing.T) {
 	// sqlserverreceiver → sqlserver → sql_server: every name must be valid
-	// exactly in its own version span (the 0.163.0 regen regression).
+	// exactly in its own version span (the 0.163.0 regen regression), the
+	// previous name staying accepted as a deprecated alias.
 	base := `receivers:
   %s:
 exporters:
@@ -883,7 +884,7 @@ service:
 		hint         string
 	}{
 		{"sqlserver", "0.152.0", true, ""},
-		{"sqlserver", "0.163.0", false, "sql_server"},
+		{"sqlserver", "0.163.0", true, "renamed to 'sql_server' in v0.163.0"},
 		{"sql_server", "0.158.0", false, "v0.163.0"},
 		{"sql_server", "0.163.0", true, ""},
 		{"azureeventhub", "0.120.0", true, ""},
@@ -1095,5 +1096,216 @@ func TestEffectiveConfigFromCollector(t *testing.T) {
 	r := Validate(reg, string(b), "0.166.0", "contrib")
 	if len(r.Diagnostics) != 1 || !strings.Contains(r.Diagnostics[0].Message, "Missing required field 'scrapers'") {
 		t.Errorf("as written: expected only the missing scrapers, got:\n%s", messages(r))
+	}
+}
+
+func TestDeprecatedTypeAliases(t *testing.T) {
+	// A rename keeps the old type name registered as a deprecated alias,
+	// which otelcol-contrib accepts (and logs a warning for) until the
+	// alias is dropped. Each case below was checked with
+	// `otelcol-contrib validate` against the real collector image.
+	reg := mustRegistry(t)
+	pipeline := map[registry.Kind]string{
+		registry.KindReceiver: `receivers:
+  %s:
+%s
+exporters:
+  debug:
+service:
+  pipelines:
+    %s:
+      receivers: [%s]
+      exporters: [debug]
+`,
+		registry.KindProcessor: `receivers:
+  otlp:
+    protocols: {grpc: {}}
+processors:
+  %s:
+%s
+exporters:
+  debug:
+service:
+  pipelines:
+    %s:
+      receivers: [otlp]
+      processors: [%s]
+      exporters: [debug]
+`,
+		registry.KindExporter: `receivers:
+  otlp:
+    protocols: {grpc: {}}
+exporters:
+  %s:
+%s
+service:
+  pipelines:
+    %s:
+      receivers: [otlp]
+      exporters: [%s]
+`,
+	}
+	// Minimal settings each type requires, so only the type name is at issue.
+	bodies := map[string]string{
+		"otlp":                  "    endpoint: backend:4317",
+		"otlphttp":              "    endpoint: https://backend:4318",
+		"loadbalancing":         "    resolver:\n      static:\n        hostnames: [backend-1:4317]",
+		"prometheusremotewrite": "    endpoint: https://backend/api/v1/write",
+		"resourcedetection":     "    detectors: [env]",
+		"filelog":               "    include: [/var/log/app.log]",
+		"httpcheck":             "    targets:\n      - endpoint: http://localhost:8080",
+	}
+	cases := []struct {
+		name     string
+		kind     registry.Kind
+		id       string
+		signal   string
+		version  string
+		valid    bool
+		warning  string // substring of the expected warning ("" = none)
+		error    string // substring of the expected error ("" = none)
+		renameTo string // expected rename fix target ("" = none)
+	}{
+		{"otlp exporter as an alias", registry.KindExporter, "otlp", "traces", "0.166.0", true,
+			"The exporter 'otlp' was renamed to 'otlp_grpc' in v0.146.0; v0.166.0 still accepts the old name", "", "otlp_grpc"},
+		{"alias keeps the instance name", registry.KindExporter, "otlp/backend", "logs", "0.166.0", true,
+			"renamed to 'otlp_grpc'", "", "otlp_grpc/backend"},
+		{"otlphttp exporter as an alias", registry.KindExporter, "otlphttp", "traces", "0.157.0", true,
+			"renamed to 'otlp_http' in v0.146.0", "", "otlp_http"},
+		{"load balancing exporter", registry.KindExporter, "loadbalancing", "traces", "0.166.0", true,
+			"renamed to 'load_balancing' in v0.157.0", "", "load_balancing"},
+		{"prometheus remote write exporter", registry.KindExporter, "prometheusremotewrite", "metrics", "0.166.0", true,
+			"renamed to 'prometheus_remote_write' in v0.157.0", "", "prometheus_remote_write"},
+		{"resource detection processor", registry.KindProcessor, "resourcedetection", "metrics", "0.166.0", true,
+			"renamed to 'resource_detection' in v0.157.0", "", "resource_detection"},
+		{"k8s attributes processor", registry.KindProcessor, "k8sattributes", "traces", "0.146.0", true,
+			"renamed to 'k8s_attributes' in v0.146.0", "", "k8s_attributes"},
+		{"filelog receiver", registry.KindReceiver, "filelog", "logs", "0.166.0", true,
+			"renamed to 'file_log' in v0.152.0", "", "file_log"},
+		{"httpcheck receiver", registry.KindReceiver, "httpcheck", "metrics", "0.166.0", true,
+			"renamed to 'http_check' in v0.152.0", "", "http_check"},
+		{"second rename of a chain", registry.KindReceiver, "sqlserver", "metrics", "0.163.0", true,
+			"renamed to 'sql_server' in v0.163.0", "", "sql_server"},
+		{"old name before the rename", registry.KindExporter, "otlp", "traces", "0.140.0", true, "", "", ""},
+		{"first name of a chain has no alias", registry.KindReceiver, "sqlserverreceiver", "metrics", "0.163.0", false,
+			"", "Unknown receiver type", ""},
+		{"rename without an alias", registry.KindReceiver, "awslambda", "logs", "0.166.0", false,
+			"", "The receiver 'awslambda' was removed in v0.152.0", "aws_lambda"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			body := bodies[componentType(c.id)]
+			r := Validate(reg, fmt.Sprintf(pipeline[c.kind], c.id, body, c.signal, c.id), c.version, "contrib")
+			if r.Valid != c.valid {
+				t.Errorf("valid=%v, want %v:\n%s", r.Valid, c.valid, messages(r))
+			}
+			var warning, errMsg string
+			var fix *Fix
+			for _, d := range r.Diagnostics {
+				if !strings.HasPrefix(d.Path, string(c.kind)+"s.") {
+					continue
+				}
+				switch d.Severity {
+				case SevWarning:
+					warning += d.Message + "\n"
+				case SevError:
+					errMsg += d.Message + "\n"
+				}
+				if d.Fix != nil {
+					fix = d.Fix
+				}
+			}
+			if c.warning == "" && warning != "" {
+				t.Errorf("unexpected warning:\n%s", warning)
+			}
+			if c.warning != "" && !strings.Contains(warning, c.warning) {
+				t.Errorf("missing warning %q in:\n%s", c.warning, messages(r))
+			}
+			if c.error != "" && !strings.Contains(errMsg, c.error) {
+				t.Errorf("missing error %q in:\n%s", c.error, messages(r))
+			}
+			switch {
+			case c.renameTo == "" && fix != nil:
+				t.Errorf("unexpected fix %+v", fix)
+			case c.renameTo != "" && (fix == nil || fix.To != c.renameTo || fix.From != c.id):
+				t.Errorf("fix = %+v, want %s → %s", fix, c.id, c.renameTo)
+			}
+		})
+	}
+}
+
+func TestDeprecatedAliasAcrossKinds(t *testing.T) {
+	// Connectors and extensions register aliases too (verified with
+	// otelcol-contrib 0.166.0: spanmetrics and basicauth both load).
+	r := Validate(mustRegistry(t), `receivers:
+  otlp:
+    protocols: {grpc: {}}
+exporters:
+  debug:
+connectors:
+  spanmetrics:
+extensions:
+  basicauth:
+    client_auth:
+      username: user
+      password: ${env:PASSWORD}
+service:
+  extensions: [basicauth]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [spanmetrics]
+    metrics:
+      receivers: [spanmetrics]
+      exporters: [debug]
+`, "0.166.0", "contrib")
+	if !r.Valid {
+		t.Fatalf("expected valid, got:\n%s", messages(r))
+	}
+	msgs := messages(r)
+	for _, want := range []string{"renamed to 'span_metrics' in v0.152.0", "renamed to 'basic_auth' in v0.166.0"} {
+		if !strings.Contains(msgs, want) {
+			t.Errorf("missing %q in:\n%s", want, msgs)
+		}
+	}
+}
+
+func TestDeprecatedAliasRemoved(t *testing.T) {
+	// No alias in the supported grid has been dropped yet, so the error once
+	// it is gone is checked on a registry built for the purpose.
+	reg := &registry.Registry{
+		Versions: []string{"0.140.0", "0.150.0", "0.160.0"},
+		Components: []registry.Component{
+			{Type: "nop", Kind: registry.KindReceiver, Signals: []string{"traces"}, Added: "0.140.0"},
+			{Type: "oldname", Kind: registry.KindExporter, Signals: []string{"traces"}, Added: "0.140.0",
+				RenamedTo: "new_name", RenamedIn: "0.150.0", Deprecated: "0.150.0", Removed: "0.160.0"},
+			{Type: "new_name", Kind: registry.KindExporter, Signals: []string{"traces"}, Added: "0.150.0"},
+		},
+	}
+	config := `receivers:
+  nop:
+exporters:
+  oldname/x:
+service:
+  pipelines:
+    traces:
+      receivers: [nop]
+      exporters: [oldname/x]
+`
+	cases := []struct {
+		version string
+		valid   bool
+		want    string
+	}{
+		{"0.140.0", true, ""},
+		{"0.150.0", true, "warning: The exporter 'oldname' was renamed to 'new_name' in v0.150.0; v0.150.0 still accepts the old name as a deprecated alias. (Rename it to 'new_name': v0.160.0 no longer accepts 'oldname'.)"},
+		{"0.160.0", false, "error: The exporter 'oldname' was removed in v0.160.0 and does not exist in v0.160.0. (It was renamed to 'new_name' in v0.150.0 — update the type name.)"},
+	}
+	for _, c := range cases {
+		r := Validate(reg, config, c.version, "contrib")
+		msgs := messages(r)
+		if r.Valid != c.valid || (c.want == "" && msgs != "") || !strings.Contains(msgs, c.want) {
+			t.Errorf("v%s: valid=%v, want %v and %q, got:\n%s", c.version, r.Valid, c.valid, c.want, msgs)
+		}
 	}
 }

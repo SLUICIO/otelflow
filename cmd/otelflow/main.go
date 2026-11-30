@@ -157,7 +157,9 @@ func searchComponents(reg *registry.Registry, query, kind, signal, version, dist
 		if kind != "" && string(c.Kind) != kind {
 			continue
 		}
-		if !c.AvailableIn(v) || !c.InDistribution(distro) {
+		// An old name the collector still accepts as a deprecated alias is
+		// not offered: configurations should use the name it was renamed to.
+		if !c.AvailableIn(v) || c.AliasIn(v) || !c.InDistribution(distro) {
 			continue
 		}
 		if signal != "" && !contains(c.Signals, signal) {

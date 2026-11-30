@@ -92,8 +92,11 @@ collector repositories, not curated by hand.
   exporter in v0.86.0), or missing from the selected distribution are
   flagged with actionable hints; the catalog offers only what your
   selection actually ships. Deprecations (e.g. `logging` → `debug`)
-  surface as warnings. The full contrib catalog (250+ components) is
-  generated from the collector repositories themselves.
+  surface as warnings, and so do old type names the collector still
+  accepts as deprecated aliases after a rename (e.g. `otlp` for
+  `otlp_grpc`), until the release that drops the alias. The full contrib
+  catalog (250+ components) is generated from the collector repositories
+  themselves.
 - **Click-to-add GUI** — "+" zones in each pipeline open a searchable catalog;
   picking a component generates a schema-driven form (required fields, enums,
   durations, secrets, YAML fallback for free-form blocks) and writes the

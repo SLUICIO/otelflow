@@ -50,7 +50,10 @@ export function DetailsDialog({ kind, id, pipeline, component, initialConfig, on
                 <span className="pill pill--outline">since v{component.added}</span>
                 <span className="pill pill--outline">{component.stability}</span>
                 {component.isDeprecated && (
-                  <span className="pill pill--warn">deprecated since v{component.deprecated}</span>
+                  <span className="pill pill--warn">
+                    deprecated since v{component.deprecated}
+                    {component.renamedTo && `, renamed to ${component.renamedTo}`}
+                  </span>
                 )}
                 {!component.available && (
                   <span className="pill pill--err">
