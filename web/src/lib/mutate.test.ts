@@ -84,3 +84,79 @@ describe('other edits', () => {
     }
   })
 })
+
+describe('renameComponent', () => {
+  const CONFIG = `receivers:
+  otlp:
+    protocols:
+      grpc:
+processors:
+  # Added by Sluicio
+  filter/sluicio-trim:
+    error_mode: ignore
+extensions:
+  file_storage/queue:
+    directory: /var/lib/otelcol
+exporters:
+  otlp:
+    endpoint: backend:4317
+    sending_queue:
+      storage: file_storage/queue
+service:
+  extensions: [file_storage/queue]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [filter/sluicio-trim] # trims spans
+      exporters: [otlp]
+    logs:
+      receivers: [otlp]
+      processors: [filter/sluicio-trim]
+      exporters: [otlp]
+`
+
+  it('renames the definition and every pipeline reference, keeping comments', () => {
+    const out = renameComponent(CONFIG, 'processors', 'filter/sluicio-trim', 'filter/drop-noise')
+    expect(out).toBe(CONFIG.replaceAll('filter/sluicio-trim', 'filter/drop-noise'))
+  })
+
+  it('gives a plain type a name, and takes it away', () => {
+    const named = renameComponent(CONFIG, 'exporters', 'otlp', 'otlp/backend')
+    const parsed = parse(named)
+    expect(Object.keys(parsed.exporters)).toEqual(['otlp/backend'])
+    expect(parsed.service.pipelines.traces.exporters).toEqual(['otlp/backend'])
+    expect(renameComponent(named, 'exporters', 'otlp/backend', 'otlp')).toBe(CONFIG)
+  })
+
+  it('leaves a receiver with the same ID as the renamed exporter alone', () => {
+    const parsed = parse(renameComponent(CONFIG, 'exporters', 'otlp', 'otlp_grpc'))
+    expect(Object.keys(parsed.receivers)).toEqual(['otlp'])
+    expect(parsed.service.pipelines.traces.receivers).toEqual(['otlp'])
+    expect(parsed.service.pipelines.traces.exporters).toEqual(['otlp_grpc'])
+  })
+
+  it('renames an extension where it is enabled and where components use it', () => {
+    const parsed = parse(renameComponent(CONFIG, 'extensions', 'file_storage/queue', 'file_storage/persist'))
+    expect(parsed.service.extensions).toEqual(['file_storage/persist'])
+    expect(parsed.exporters.otlp.sending_queue.storage).toBe('file_storage/persist')
+  })
+})
+
+describe('removeComponent', () => {
+  it('removes only references from the lists of its own section', () => {
+    const cfg = `receivers:
+  otlp:
+exporters:
+  otlp:
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [otlp]
+`
+    const parsed = parse(removeComponent(cfg, 'exporters', 'otlp'))
+    expect(parsed.exporters).toEqual({})
+    expect(parsed.service.pipelines.traces.receivers).toEqual(['otlp'])
+    expect(parsed.service.pipelines.traces.exporters).toEqual([])
+  })
+})

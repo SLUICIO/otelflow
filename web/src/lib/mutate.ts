@@ -212,39 +212,91 @@ export function removeFromPipeline(
   return doc.toString(TO_STRING)
 }
 
+// The pipeline lists a component of each section can appear in. A receiver
+// and an exporter may share an ID (otlp), so a reference is only one when
+// it is in a list of its own section.
+const PIPELINE_ROLES: Record<SectionName, string[]> = {
+  receivers: ['receivers'],
+  processors: ['processors'],
+  exporters: ['exporters'],
+  connectors: ['receivers', 'exporters'],
+  extensions: [],
+}
+
+// Fields in component configurations that name an extension: auth, a
+// persistent queue's storage, encoding extensions, observers and the like.
+const EXTENSION_REF_KEYS = new Set([
+  'authenticator',
+  'additional_auth',
+  'storage',
+  'tail_storage',
+  'encoding',
+  'k8s_leader_elector',
+  'watch_observers',
+])
+
+function forEachPipelineList(doc: Doc, section: SectionName, fn: (seq: YAMLSeq) => void) {
+  const pipelines = doc.getIn(['service', 'pipelines'], true)
+  if (!(pipelines instanceof YAMLMap)) return
+  for (const pair of pipelines.items) {
+    const pl = pair.value
+    if (!(pl instanceof YAMLMap)) continue
+    for (const role of PIPELINE_ROLES[section]) {
+      const seq = pl.get(role, true)
+      if (seq instanceof YAMLSeq) fn(seq)
+    }
+  }
+}
+
+// Calls fn for every scalar in the component configurations that names an
+// extension by ID.
+function forEachExtensionRef(doc: Doc, fn: (node: any) => void) {
+  const walk = (node: unknown) => {
+    if (node instanceof YAMLMap) {
+      for (const pair of node.items as any[]) {
+        const key = String(pair.key?.value ?? pair.key)
+        const v = pair.value
+        if (EXTENSION_REF_KEYS.has(key)) {
+          if (v instanceof YAMLSeq) for (const it of v.items as any[]) fn(it)
+          else if (v && typeof v === 'object' && 'value' in v) fn(v)
+        }
+        walk(v)
+      }
+    } else if (node instanceof YAMLSeq) {
+      for (const it of node.items) walk(it)
+    }
+  }
+  for (const section of ['receivers', 'processors', 'exporters', 'extensions', 'connectors']) {
+    walk(doc.getIn([section], true))
+  }
+}
+
 /** Removes a component definition and all references to it. */
 export function removeComponent(yamlText: string, section: SectionName, id: string): string {
   const doc: Doc = parseDocument(yamlText)
   doc.deleteIn([section, id])
-  // Drop from service.extensions
-  const ext = doc.getIn(['service', 'extensions'], true)
-  if (ext instanceof YAMLSeq) {
-    ext.items = ext.items.filter((it: any) => it?.value !== id)
-  }
-  // Drop from every pipeline list
-  const pipelines = doc.getIn(['service', 'pipelines'], true)
-  if (pipelines instanceof YAMLMap) {
-    for (const pair of pipelines.items) {
-      const pl = pair.value
-      if (!(pl instanceof YAMLMap)) continue
-      for (const role of ['receivers', 'processors', 'exporters']) {
-        const seq = pl.get(role, true)
-        if (seq instanceof YAMLSeq) {
-          seq.items = seq.items.filter((it: any) => it?.value !== id)
-        }
-      }
+  if (section === 'extensions') {
+    const ext = doc.getIn(['service', 'extensions'], true)
+    if (ext instanceof YAMLSeq) {
+      ext.items = ext.items.filter((it: any) => it?.value !== id)
     }
   }
+  forEachPipelineList(doc, section, (seq) => {
+    seq.items = seq.items.filter((it: any) => it?.value !== id)
+  })
   return doc.toString(TO_STRING)
 }
 
 /**
- * Renames a component ID everywhere: the definition key in its section plus
- * every pipeline reference (and service.extensions for extensions). Used by
- * the rename quick fix for upstream type renames; comment-preserving.
+ * Renames a component ID everywhere: the definition key in its section and
+ * every reference to it, which are the pipeline lists its section appears
+ * in, and for an extension service.extensions and the fields of other
+ * components that name it (auth, storage, encoding). Comments, quoting and
+ * key order are kept. Used for the rename quick fix of upstream type
+ * renames and to change a component's name.
  */
 export function renameComponent(yamlText: string, section: SectionName, from: string, to: string): string {
-  const doc = parseDocument(yamlText)
+  const doc: Doc = parseDocument(yamlText)
   const sec = doc.getIn([section], true)
   if (sec instanceof YAMLMap) {
     for (const pair of sec.items) {
@@ -252,23 +304,14 @@ export function renameComponent(yamlText: string, section: SectionName, from: st
       if (key?.value === from) key.value = to
     }
   }
-  const renameIn = (seq: unknown) => {
-    if (seq instanceof YAMLSeq) {
-      for (const it of seq.items as any[]) {
-        if (it?.value === from) it.value = to
-      }
-    }
+  const rename = (node: any) => {
+    if (node?.value === from) node.value = to
   }
-  renameIn(doc.getIn(['service', 'extensions'], true))
-  const pipelines = doc.getIn(['service', 'pipelines'], true)
-  if (pipelines instanceof YAMLMap) {
-    for (const pair of pipelines.items) {
-      const pl = pair.value
-      if (!(pl instanceof YAMLMap)) continue
-      for (const role of ['receivers', 'processors', 'exporters']) {
-        renameIn(pl.get(role, true))
-      }
-    }
+  forEachPipelineList(doc, section, (seq) => seq.items.forEach(rename))
+  if (section === 'extensions') {
+    const ext = doc.getIn(['service', 'extensions'], true)
+    if (ext instanceof YAMLSeq) ext.items.forEach(rename)
+    forEachExtensionRef(doc, rename)
   }
   return doc.toString(TO_STRING)
 }
