@@ -112,6 +112,10 @@ type validator struct {
 	// unused-component warnings.
 	defined map[registry.Kind]map[string]*yaml.Node
 	used    map[registry.Kind]map[string]bool
+	// invalid[kind][id]: defined under an ID the collector refuses. That
+	// error is reported once, at the definition; references to the ID are
+	// not also reported as undefined.
+	invalid map[registry.Kind]map[string]bool
 
 	// connector role usage: connectors must appear as exporter in one
 	// pipeline and receiver in another.
@@ -172,6 +176,7 @@ func ValidateWith(reg *registry.Registry, configYAML string, opts Options) Resul
 		effective:      opts.Effective,
 		defined:        map[registry.Kind]map[string]*yaml.Node{},
 		used:           map[registry.Kind]map[string]bool{},
+		invalid:        map[registry.Kind]map[string]bool{},
 		connAsExporter: map[string]bool{},
 		connAsReceiver: map[string]bool{},
 		connNodes:      map[string]*yaml.Node{},
@@ -180,6 +185,7 @@ func ValidateWith(reg *registry.Registry, configYAML string, opts Options) Resul
 	for _, k := range sectionKinds {
 		v.defined[k] = map[string]*yaml.Node{}
 		v.used[k] = map[string]bool{}
+		v.invalid[k] = map[string]bool{}
 	}
 
 	var doc yaml.Node
@@ -248,6 +254,7 @@ func (v *validator) checkComponentSection(section string, kind registry.Kind, no
 		if reason := componentIDError(id); reason != "" {
 			v.add(SevError, fmt.Sprintf("Invalid component ID '%s': %s.", id, reason), path, key,
 				"Component IDs have the form 'type' or 'type/name', e.g. 'otlp' or 'otlp/internal'.")
+			v.invalid[kind][id] = true
 			return
 		}
 		if _, dup := v.defined[kind][id]; dup {
@@ -339,7 +346,7 @@ func (v *validator) checkAuthReferences() {
 		if strings.Contains(ref.id, "${") {
 			continue // expansion — opaque to us
 		}
-		if _, defined := v.defined[registry.KindExtension][ref.id]; !defined {
+		if _, defined := v.defined[registry.KindExtension][ref.id]; !defined && !v.invalid[registry.KindExtension][ref.id] {
 			v.add(SevError,
 				fmt.Sprintf("The authenticator '%s' used by %s is not defined in the extensions section.", ref.id, ref.owner),
 				ref.owner, ref.node,
@@ -525,7 +532,7 @@ func (v *validator) checkServiceExtensions(node *yaml.Node) {
 		item = resolve(item)
 		id := item.Value
 		v.used[registry.KindExtension][id] = true
-		if _, ok := v.defined[registry.KindExtension][id]; !ok {
+		if _, ok := v.defined[registry.KindExtension][id]; !ok && !v.invalid[registry.KindExtension][id] {
 			v.add(SevError, fmt.Sprintf("Extension '%s' is enabled but not defined in the 'extensions' section.", id),
 				"service.extensions", item, "")
 		}
@@ -591,6 +598,9 @@ func (v *validator) checkPipelineRefs(pipelineID, signal, role string, list *yam
 		case "processors":
 			v.used[registry.KindProcessor][id] = true
 			if _, ok := v.defined[registry.KindProcessor][id]; !ok {
+				if v.invalid[registry.KindProcessor][id] {
+					continue
+				}
 				v.add(SevError, fmt.Sprintf("Processor '%s' is used in pipeline '%s' but not defined.", id, pipelineID), path, item, "")
 				continue
 			}
@@ -614,6 +624,9 @@ func (v *validator) checkPipelineRefs(pipelineID, signal, role string, list *yam
 			}
 			v.used[kind][id] = true
 			if _, ok := v.defined[kind][id]; !ok {
+				if v.invalid[kind][id] || v.invalid[registry.KindConnector][id] {
+					continue
+				}
 				v.add(SevError, fmt.Sprintf("%s '%s' is used in pipeline '%s' but not defined.",
 					capitalize(string(kind)), id, pipelineID), path, item,
 					fmt.Sprintf("Add it under the top-level '%ss' section.", kind))

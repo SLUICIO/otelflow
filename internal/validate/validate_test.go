@@ -1543,3 +1543,46 @@ func TestComponentIDs(t *testing.T) {
 		}
 	}
 }
+
+func TestInvalidComponentIDReportedOnce(t *testing.T) {
+	// A component defined under an ID the collector refuses gets one error,
+	// at its definition; its references are not also undefined.
+	reg := mustRegistry(t)
+	cfg := `receivers:
+  otlp/a b:
+    protocols:
+      grpc:
+processors:
+  batch/a+b:
+exporters:
+  debug:
+connectors:
+  forward/a|b:
+extensions:
+  health_check/a~b:
+service:
+  extensions: [health_check/a~b]
+  pipelines:
+    traces:
+      receivers: [otlp/a b]
+      processors: [batch/a+b]
+      exporters: [forward/a|b]
+    traces/out:
+      receivers: [forward/a|b]
+      exporters: [debug]
+`
+	var errs []string
+	for _, d := range Validate(reg, cfg, "0.166.0", "contrib").Diagnostics {
+		if d.Severity == SevError {
+			errs = append(errs, d.Message)
+		}
+	}
+	if len(errs) != 4 {
+		t.Fatalf("want 4 errors, one per invalid ID, got %d:\n%s", len(errs), strings.Join(errs, "\n"))
+	}
+	for _, e := range errs {
+		if !strings.HasPrefix(e, "Invalid component ID") {
+			t.Errorf("unexpected error: %s", e)
+		}
+	}
+}
