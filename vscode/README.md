@@ -40,6 +40,10 @@ follows the active editor and updates as you type, and it edits both ways:
   remove it — scoped to the pipeline you clicked in, with a prompt before a
   no-longer-used definition is deleted. The text editor scrolls along to
   the component you select.
+- **Rename a component** in the same dialog: `filter/sluicio-trim` can become
+  `filter/drop-noise`, and its pipeline and extension references follow. A
+  name another component of the section has, or one the collector refuses,
+  is refused.
 - **Add pipeline** opens the guided wizard.
 
 **MCP server for your editor's AI**: the extension registers an OTelFlow
