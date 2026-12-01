@@ -1,7 +1,9 @@
 # Multi-stage build: frontend (Node) → backend (Go) → minimal runtime image.
 # Result: a ~20 MB image containing one static binary and the built frontend.
 
-FROM node:22-alpine AS frontend
+# The frontend is the same static files on every platform, so it is built
+# once on the build machine's own platform rather than under emulation.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend
 # Provenance for the in-app version link; .git is not in the build context.
 ARG GIT_SHA=""
 ENV GIT_SHA=$GIT_SHA
