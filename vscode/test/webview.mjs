@@ -10,6 +10,8 @@ const dom = new JSDOM(`<!DOCTYPE html><html><body class="vscode-dark"><div id="r
   pretendToBeVisual: true,
 })
 const { window } = dom
+// jsdom lacks TextEncoder, which webviews have (the name field counts bytes).
+window.TextEncoder = TextEncoder
 
 const messages = []
 window.acquireVsCodeApi = () => ({
@@ -132,8 +134,28 @@ const afterFull = ofType('applyYaml')[1].yaml
 assert.ok(!afterFull.includes('filestats'), 'definition gone after confirmed removal')
 assert.ok(afterFull.includes('otlp:'), 'other components untouched')
 
-// ── Add zones: catalog dialog opens with distro-filtered components ──
+// ── Rename: the name field refuses what the collector refuses, then renames ──
 await until(() => !doc.querySelector('.modal-backdrop'), 'details dialog closed after removal')
+const typeInto = (input, value) => {
+  Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(input, value)
+  input.dispatchEvent(new window.Event('input', { bubbles: true }))
+}
+click([...doc.querySelectorAll('.flow-node')].find((n) => n.querySelector('.node-title')?.textContent?.includes('batch')))
+await until(() => doc.querySelector('#component-name'), 'name field shown')
+const applyBtn = () => byText('.modal-backdrop button', 'Apply changes')
+typeInto(doc.querySelector('#component-name'), 'drop noise')
+await until(() => applyBtn()?.disabled, 'a name with a space is refused')
+typeInto(doc.querySelector('#component-name'), 'drop-noise')
+await until(() => applyBtn() && !applyBtn().disabled, 'a valid name can be applied')
+const editsBefore = ofType('applyYaml').length
+click(applyBtn())
+await until(() => ofType('applyYaml').length > editsBefore, 'rename applied')
+const renamed = ofType('applyYaml').at(-1).yaml
+assert.ok(renamed.includes('batch/drop-noise:'), 'definition renamed')
+assert.ok(/processors: \[\s*batch\/drop-noise\s*\]/.test(renamed), 'pipeline reference renamed')
+
+// ── Add zones: catalog dialog opens with distro-filtered components ──
+await until(() => !doc.querySelector('.modal-backdrop'), 'details dialog closed after rename')
 const addZone = [...doc.querySelectorAll('.add-zone')].find((z) => z.textContent?.includes('Receiver'))
 assert.ok(addZone, 'add-receiver zone rendered (canvas is editable)')
 click(addZone)

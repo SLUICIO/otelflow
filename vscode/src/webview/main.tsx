@@ -18,6 +18,7 @@ import {
   getComponentConfig,
   removeComponent,
   removeFromPipeline,
+  renameComponent,
   setComponentConfig,
 } from '../../../web/src/lib/mutate'
 import type { Component, ConfigModel, Diagnostic, Kind } from '../../../web/src/types'
@@ -231,7 +232,12 @@ function App() {
           pipeline={selected.pipeline}
           component={selectedComponent}
           initialConfig={getComponentConfig(yaml, resolveSection(selected), selected.id)}
-          onApply={(config) => apply(setComponentConfig(yaml, resolveSection(selected), selected.id, config))}
+          takenIds={model.sections[resolveSection(selected)].filter((x) => x !== selected.id)}
+          onApply={(config, id) => {
+            const section = resolveSection(selected)
+            const next = selectedComponent ? setComponentConfig(yaml, section, selected.id, config) : yaml
+            apply(id === selected.id ? next : renameComponent(next, section, selected.id, id))
+          }}
           onRemove={() => {
             const sel = selected
             const section = resolveSection(sel)
