@@ -160,3 +160,54 @@ service:
     expect(parsed.service.pipelines.traces.exporters).toEqual([])
   })
 })
+
+// The yaml package moves a comment that follows an empty value onto the
+// value's line. An edit elsewhere must leave all of these as written.
+describe('comments after an empty value', () => {
+  const PIPELINES = 'service:\n  pipelines:\n    traces:\n      receivers: [otlp]\n      exporters: [debug]\n'
+  const cases: Record<string, string> = {
+    'above the next component': 'processors:\n  batch:\n  # Added by Sluicio\n  filter/a:\n    x: 1\n',
+    'several lines': 'processors:\n  batch:\n  # one\n  # two\n  filter/a:\n',
+    'after a blank line': 'processors:\n  batch:\n\n  # next\n  filter/a:\n',
+    'on the same line': 'processors:\n  batch: # defaults\n  filter/a:\n',
+    'on the same line and above the next': 'processors:\n  batch: # defaults\n  # next\n  filter/a:\n',
+    'settings commented out': 'processors:\n  batch:\n    # timeout: 5s\n    #\n    # send_batch_size: 1\n  filter/a:\n',
+    'commented out, with a blank line': 'processors:\n  batch:\n    # a\n\n    # b\n\n  # next\n  filter/a:\n',
+    'same line and commented out': 'processors:\n  batch: # defaults\n    # timeout: 5s\n  # next\n  filter/a:\n',
+    'last in its section': 'processors:\n  batch:\n  # last\n',
+    'above the next section': 'processors:\n  batch:\n# next section\n',
+    'nested': 'receivers:\n  otlp:\n    protocols:\n      grpc:\n      # over HTTP\n      http:\n    # end\n',
+    'explicit nulls and empty maps': 'processors:\n  batch: null\n  # a\n  b: ~\n  # b\n  c: {}\n  # c\n  d:\n  # d\n  e: {x: 1}\n',
+  }
+  for (const [name, head] of Object.entries(cases)) {
+    it(name, () => {
+      const text = head + PIPELINES
+      expect(renameComponent(text, 'exporters', 'absent', 'other')).toBe(text)
+    })
+  }
+
+  it('stays below an anchored empty value', () => {
+    // The package writes a space after the anchor.
+    const text = 'processors:\n  batch: &b\n  # next\n  filter/a: *b\n'
+    expect(renameComponent(text, 'exporters', 'absent', 'other').replace(/ +$/gm, '')).toBe(text)
+  })
+
+  it('stays when the text ends in an empty value', () => {
+    for (const text of ['processors:\n  batch:', 'processors:\n  batch:\n  # end', 'processors:\n  batch:\n    # end']) {
+      expect(renameComponent(text, 'exporters', 'absent', 'other').trimEnd()).toBe(text)
+    }
+  })
+
+  it('stays when the component gets its first settings', () => {
+    const text = 'processors:\n  batch: # tuned\n    # send_batch_size: 1\n  # next\n  filter/a:\n'
+    expect(setComponentConfig(text, 'processors', 'batch', { timeout: '5s' })).toBe(
+      'processors:\n  batch: # tuned\n    # send_batch_size: 1\n    timeout: 5s\n  # next\n  filter/a:\n',
+    )
+  })
+
+  it('stays when the component is renamed, and the next one keeps its own when it is removed', () => {
+    const text = 'processors:\n  batch:\n    # mine\n  # next\n  filter/a:\n'
+    expect(renameComponent(text, 'processors', 'batch', 'batch/b')).toBe(text.replace('batch:', 'batch/b:'))
+    expect(removeComponent(text, 'processors', 'batch')).toBe('processors:\n  # next\n  filter/a:\n')
+  })
+})

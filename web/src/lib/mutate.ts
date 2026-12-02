@@ -1,4 +1,4 @@
-import { parseDocument, YAMLMap, YAMLSeq } from 'yaml'
+import { isScalar, parseDocument, visit, YAMLMap, YAMLSeq } from 'yaml'
 import type { Kind, SectionName } from '../types'
 import { KIND_TO_SECTION } from '../types'
 
@@ -20,6 +20,91 @@ const TOP_LEVEL_ORDER = ['receivers', 'processors', 'exporters', 'extensions', '
 // and flow lists as collector configurations write them (`[otlp]`, not
 // `[ otlp ]`), so an edit changes no line it did not touch.
 const TO_STRING = { nullStr: '', flowCollectionPadding: false }
+
+/**
+ * Parses the text for an edit, with the comments after an empty value
+ * (`batch:`) where they were written. The yaml package gives an empty value
+ * every comment up to the next key and writes it on the value's own line, so
+ * a comment above the next component would move up to `batch:`.
+ *
+ * An explicit null ends the value, which leaves the comments that follow to
+ * the next node. Comments indented deeper than the key (settings commented
+ * out under `batch:`) are the empty value's own.
+ */
+function parseForEdit(yamlText: string): Doc {
+  const plain: Doc = parseDocument(yamlText)
+  if (plain.errors.length > 0) return plain
+
+  const own: string[] = []
+  let text = ''
+  let pos = 0
+  visit(plain, {
+    Pair(_, pair: any, path: readonly any[]) {
+      if (!isEmptyValue(pair, path)) return
+      const at: number = pair.value.range[0]
+      const keyStart: number = pair.key.range[0]
+      const column = keyStart - (yamlText.lastIndexOf('\n', keyStart - 1) + 1)
+      const nl = yamlText.indexOf('\n', at)
+      const lineEnd = nl === -1 ? yamlText.length : nl + 1
+      const [comment, end] = deeperComment(yamlText, lineEnd, column)
+      text += yamlText.slice(pos, at) + ' null ' + yamlText.slice(at, lineEnd)
+      pos = end
+      own.push(comment)
+    },
+  })
+  if (own.length === 0) return plain
+
+  const doc: Doc = parseDocument(text + yamlText.slice(pos))
+  // The same pairs in the same order, now with the null written out.
+  const empty: any[] = []
+  const before: any[] = []
+  visit(plain, { Pair: (_, pair: any, path: readonly any[]) => void before.push(isEmptyValue(pair, path)) })
+  let i = 0
+  visit(doc, { Pair: (_, pair: any) => void (before[i++] && empty.push(pair)) })
+  if (doc.errors.length > 0 || i !== before.length) return plain
+  empty.forEach((pair, n) => {
+    pair.value.source = ''
+    if (pair.value.comment) {
+      pair.key.comment = pair.value.comment
+      pair.value.comment = undefined
+    }
+    if (own[n]) pair.value.commentBefore = own[n]
+  })
+  return doc
+}
+
+/** Whether pair is a `key:` in a block map with nothing written as its value. */
+function isEmptyValue(pair: any, path: readonly any[]): boolean {
+  const map = path[path.length - 1]
+  return (
+    map instanceof YAMLMap && !map.flow && isScalar(pair.key) && !!pair.key.range &&
+    isScalar(pair.value) && pair.value.value === null && !pair.value.source && !!pair.value.range
+  )
+}
+
+/** The comment lines from pos on that are indented deeper than column, as
+ * the yaml package holds them (without '#'), and where they end. Blank lines
+ * count only between two of them. */
+function deeperComment(text: string, pos: number, column: number): [string, number] {
+  const lines: string[] = []
+  let end = pos
+  let blank = 0
+  while (pos < text.length) {
+    const nl = text.indexOf('\n', pos)
+    const next = nl === -1 ? text.length : nl + 1
+    const line = text.slice(pos, next).trimEnd()
+    const indent = line.length - line.trimStart().length
+    if (line === '') blank++
+    else if (line[indent] === '#' && indent > column) {
+      for (; blank > 0; blank--) lines.push('')
+      // A bare '#' is a space to the package; an empty line is a blank one.
+      lines.push(line.slice(indent + 1) || ' ')
+      end = next
+    } else break
+    pos = next
+  }
+  return [lines.join('\n'), end]
+}
 
 function ensureMap(doc: Doc, path: string[]): YAMLMap {
   if (!(doc.contents instanceof YAMLMap)) {
@@ -83,7 +168,7 @@ export function addComponent(
     enableExtension?: boolean
   } = {},
 ): string {
-  const doc: Doc = parseDocument(yamlText)
+  const doc: Doc = parseForEdit(yamlText)
   const section = KIND_TO_SECTION[kind]
   const sectionMap = ensureMap(doc, [section])
   sectionMap.set(doc.createNode(id), configNode(doc, config))
@@ -126,7 +211,7 @@ export function addPipeline(
   id: string,
   lists: { receivers: string[]; processors: string[]; exporters: string[] },
 ): string {
-  const doc: Doc = parseDocument(yamlText)
+  const doc: Doc = parseForEdit(yamlText)
   ensureMap(doc, ['service', 'pipelines', id])
   for (const r of lists.receivers) appendToSeq(doc, ['service', 'pipelines', id, 'receivers'], r)
   for (const p of lists.processors) appendToSeq(doc, ['service', 'pipelines', id, 'processors'], p)
@@ -141,7 +226,7 @@ export function addPipeline(
  * ('********') stays exactly as it was written.
  */
 export function setComponentConfig(yamlText: string, section: SectionName, id: string, config: unknown): string {
-  const doc: Doc = parseDocument(yamlText)
+  const doc: Doc = parseForEdit(yamlText)
   const sectionMap = ensureMap(doc, [section])
   const existing = sectionMap.get(id, true)
   sectionMap.set(doc.createNode(id), existing === undefined ? configNode(doc, config) : mergeNode(doc, existing, config))
@@ -182,7 +267,10 @@ function mergeNode(doc: Doc, node: any, value: unknown): unknown {
   }
   const current = node?.toJSON?.(undefined, { doc }) ?? (node === null ? null : node)
   if (sameValue(current, value ?? null) || (empty && (current === null || sameValue(current, {})))) return node
-  return configNode(doc, value)
+  const next: any = configNode(doc, value)
+  // Comments under an empty value stay when it gets its first settings.
+  if (isScalar(node) && node.value === null && node.commentBefore) next.commentBefore = node.commentBefore
+  return next
 }
 
 /** Reads the current config object of a component (or undefined). */
@@ -204,7 +292,7 @@ export function removeFromPipeline(
   role: 'receivers' | 'processors' | 'exporters',
   id: string,
 ): string {
-  const doc: Doc = parseDocument(yamlText)
+  const doc: Doc = parseForEdit(yamlText)
   const seq = doc.getIn(['service', 'pipelines', pipelineId, role], true)
   if (seq instanceof YAMLSeq) {
     seq.items = seq.items.filter((it: any) => it?.value !== id)
@@ -273,7 +361,7 @@ function forEachExtensionRef(doc: Doc, fn: (node: any) => void) {
 
 /** Removes a component definition and all references to it. */
 export function removeComponent(yamlText: string, section: SectionName, id: string): string {
-  const doc: Doc = parseDocument(yamlText)
+  const doc: Doc = parseForEdit(yamlText)
   doc.deleteIn([section, id])
   if (section === 'extensions') {
     const ext = doc.getIn(['service', 'extensions'], true)
@@ -296,7 +384,7 @@ export function removeComponent(yamlText: string, section: SectionName, id: stri
  * renames and to change a component's name.
  */
 export function renameComponent(yamlText: string, section: SectionName, from: string, to: string): string {
-  const doc: Doc = parseDocument(yamlText)
+  const doc: Doc = parseForEdit(yamlText)
   const sec = doc.getIn([section], true)
   if (sec instanceof YAMLMap) {
     for (const pair of sec.items) {
