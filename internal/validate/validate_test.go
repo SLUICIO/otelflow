@@ -706,7 +706,7 @@ func TestAuditedSchemaAdditions(t *testing.T) {
     header_extraction:
       extract_headers: true
     logs:
-      topic: otlp_logs
+      topics: [otlp_logs]
 processors:
   batch:
     metadata_keys: [tenant_id]
@@ -1583,6 +1583,71 @@ service:
 	for _, e := range errs {
 		if !strings.HasPrefix(e, "Invalid component ID") {
 			t.Errorf("unexpected error: %s", e)
+		}
+	}
+}
+
+func TestRemovedFields(t *testing.T) {
+	// Fields the collector rejects from some version on ("has invalid
+	// keys"), which the curated schemas went on accepting. The versions come
+	// from the config structs at consecutive release tags; otelcol-contrib
+	// 0.146.0, 0.157.0 and 0.166.0 agree on every field.
+	reg := mustRegistry(t)
+	const kafkaRecv, kafkaExp, es = "receivers:\n  kafka:\n    ", "exporters:\n  kafka:\n    ", "exporters:\n  elasticsearch:\n    "
+	cases := []struct{ config, field, last, removed string }{
+		{kafkaRecv + "topic: x", "topic", "0.140.0", "0.141.0"},
+		{kafkaRecv + "encoding: otlp_proto", "encoding", "0.140.0", "0.141.0"},
+		{kafkaRecv + "default_fetch_size: 1", "default_fetch_size", "0.143.0", "0.144.0"},
+		{kafkaRecv + "logs: {topic: x}", "topic", "0.146.0", "0.147.0"},
+		{kafkaRecv + "metrics: {topic: x}", "topic", "0.146.0", "0.147.0"},
+		{kafkaRecv + "traces: {topic: x}", "topic", "0.146.0", "0.147.0"},
+		{kafkaRecv + "traces: {exclude_topic: x}", "exclude_topic", "0.146.0", "0.147.0"},
+		{kafkaRecv + "group_rebalance_strategy: range", "group_rebalance_strategy", "0.159.0", "0.160.0"},
+		{kafkaRecv + "resolve_canonical_bootstrap_servers_only: true", "resolve_canonical_bootstrap_servers_only", "0.159.0", "0.160.0"},
+		{kafkaExp + "topic: x", "topic", "0.147.0", "0.148.0"},
+		{kafkaExp + "encoding: otlp_proto", "encoding", "0.147.0", "0.148.0"},
+		{kafkaExp + "resolve_canonical_bootstrap_servers_only: true", "resolve_canonical_bootstrap_servers_only", "0.159.0", "0.160.0"},
+		{es + "num_workers: 4", "num_workers", "0.161.0", "0.162.0"},
+		{es + "flush: {interval: 10s}", "flush", "0.161.0", "0.162.0"},
+		{es + "mapping: {mode: otel}", "mode", "0.164.0", "0.165.0"},
+		{es + "logs_dynamic_index: {enabled: true}", "logs_dynamic_index", "0.164.0", "0.165.0"},
+		{es + "metrics_dynamic_index: {enabled: true}", "metrics_dynamic_index", "0.164.0", "0.165.0"},
+		{es + "traces_dynamic_index: {enabled: true}", "traces_dynamic_index", "0.164.0", "0.165.0"},
+		{"connectors:\n  routing:\n    table: []\n    match_once: true", "match_once", "0.119.0", "0.120.0"},
+	}
+	for _, c := range cases {
+		mention := "ield '" + c.field + "'"
+		if msgs := messages(Validate(reg, c.config+"\n", c.last, "contrib")); strings.Contains(msgs, mention) {
+			t.Errorf("%s at v%s: expected it to be accepted, got:\n%s", c.config, c.last, msgs)
+		}
+		want := "Field '" + c.field + "' was removed in v" + c.removed
+		for _, version := range []string{c.removed, "0.166.0"} {
+			if msgs := messages(Validate(reg, c.config+"\n", version, "contrib")); !strings.Contains(msgs, want) {
+				t.Errorf("%s at v%s: expected %q, got:\n%s", c.config, version, want, msgs)
+			}
+		}
+	}
+
+	// Fields no release ever had.
+	for field, config := range map[string]string{
+		"auto_commit": kafkaRecv + "auto_commit: {enable: true}",
+		"auth":        "exporters:\n  load_balancing:\n    auth: {authenticator: x}",
+		"dynatrace":   "processors:\n  resource_detection:\n    dynatrace: {}",
+	} {
+		if msgs := messages(Validate(reg, config+"\n", "0.166.0", "contrib")); !strings.Contains(msgs, "Unrecognized field '"+field+"'") {
+			t.Errorf("%s: expected it to be unrecognized, got:\n%s", field, msgs)
+		}
+	}
+
+	// The replacements.
+	for _, config := range []string{
+		kafkaRecv + "logs: {topics: [x], exclude_topics: [y], encoding: otlp_proto}",
+		kafkaRecv + "group_rebalance_strategies: [range]",
+		kafkaRecv + "autocommit: {enable: true}",
+		kafkaExp + "logs: {topic: x, encoding: otlp_proto}",
+	} {
+		if msgs := messages(Validate(reg, config+"\n", "0.166.0", "contrib")); strings.Contains(msgs, "ield '") {
+			t.Errorf("%s: expected it to be accepted, got:\n%s", config, msgs)
 		}
 	}
 }

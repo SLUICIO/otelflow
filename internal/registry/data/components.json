@@ -1850,7 +1850,8 @@
           },
           "topic": {
             "type": "string",
-            "description": "Topic to consume (defaults per signal, e.g. otlp_spans)."
+            "removed": "0.141.0",
+            "description": "Topic to consume. Replaced by the per-signal settings: logs.topics, metrics.topics, traces.topics (a single topic before v0.142.0)."
           },
           "group_id": {
             "type": "string",
@@ -1858,6 +1859,8 @@
           },
           "encoding": {
             "type": "string",
+            "removed": "0.141.0",
+            "description": "Encoding of the messages. Replaced by the per-signal settings: logs.encoding, metrics.encoding, traces.encoding.",
             "default": "otlp_proto",
             "enum": [
               "otlp_proto",
@@ -1978,16 +1981,20 @@
           },
           "logs": {
             "type": "object",
+            "added": "0.124.0",
             "description": "Per-signal consumption settings for logs.",
             "properties": {
               "topic": {
-                "type": "string"
+                "type": "string",
+                "removed": "0.147.0",
+                "description": "Replaced by the list topics in v0.142.0."
               },
               "encoding": {
                 "type": "string"
               },
               "exclude_topics": {
                 "type": "array",
+                "added": "0.142.0",
                 "items": {
                   "type": "string"
                 },
@@ -1995,25 +2002,36 @@
               },
               "topics": {
                 "type": "array",
+                "added": "0.142.0",
                 "items": {
                   "type": "string"
                 },
                 "description": "Holds the name of the Kafka topics from which messages of the signal type should be consumed."
+              },
+              "exclude_topic": {
+                "type": "string",
+                "added": "0.141.0",
+                "removed": "0.147.0",
+                "description": "Replaced by the list exclude_topics in v0.142.0."
               }
             }
           },
           "metrics": {
             "type": "object",
+            "added": "0.124.0",
             "description": "Per-signal consumption settings for metrics.",
             "properties": {
               "topic": {
-                "type": "string"
+                "type": "string",
+                "removed": "0.147.0",
+                "description": "Replaced by the list topics in v0.142.0."
               },
               "encoding": {
                 "type": "string"
               },
               "exclude_topics": {
                 "type": "array",
+                "added": "0.142.0",
                 "items": {
                   "type": "string"
                 },
@@ -2021,25 +2039,36 @@
               },
               "topics": {
                 "type": "array",
+                "added": "0.142.0",
                 "items": {
                   "type": "string"
                 },
                 "description": "Holds the name of the Kafka topics from which messages of the signal type should be consumed."
+              },
+              "exclude_topic": {
+                "type": "string",
+                "added": "0.141.0",
+                "removed": "0.147.0",
+                "description": "Replaced by the list exclude_topics in v0.142.0."
               }
             }
           },
           "traces": {
             "type": "object",
+            "added": "0.124.0",
             "description": "Per-signal consumption settings for traces.",
             "properties": {
               "topic": {
-                "type": "string"
+                "type": "string",
+                "removed": "0.147.0",
+                "description": "Replaced by the list topics in v0.142.0."
               },
               "encoding": {
                 "type": "string"
               },
               "exclude_topics": {
                 "type": "array",
+                "added": "0.142.0",
                 "items": {
                   "type": "string"
                 },
@@ -2047,10 +2076,17 @@
               },
               "topics": {
                 "type": "array",
+                "added": "0.142.0",
                 "items": {
                   "type": "string"
                 },
                 "description": "Holds the name of the Kafka topics from which messages of the signal type should be consumed."
+              },
+              "exclude_topic": {
+                "type": "string",
+                "added": "0.141.0",
+                "removed": "0.147.0",
+                "description": "Replaced by the list exclude_topics in v0.142.0."
               }
             }
           },
@@ -2073,7 +2109,9 @@
             "type": "string"
           },
           "resolve_canonical_bootstrap_servers_only": {
-            "type": "bool"
+            "type": "bool",
+            "removed": "0.160.0",
+            "description": "Had no effect since the move to the franz-go client; remove it."
           },
           "metadata": {
             "type": "object"
@@ -2091,14 +2129,13 @@
               "earliest"
             ]
           },
-          "auto_commit": {
-            "type": "object"
-          },
           "min_fetch_size": {
             "type": "int"
           },
           "default_fetch_size": {
-            "type": "int"
+            "type": "int",
+            "removed": "0.144.0",
+            "description": "Fetch size of the former Sarama client. Use max_fetch_size or max_partition_fetch_size instead."
           },
           "max_fetch_size": {
             "type": "int"
@@ -2110,7 +2147,10 @@
             "type": "string"
           },
           "group_rebalance_strategy": {
-            "type": "string"
+            "type": "string",
+            "added": "0.125.0",
+            "removed": "0.160.0",
+            "description": "Replaced by the list group_rebalance_strategies in v0.154.0."
           },
           "partition_processing": {
             "type": "object",
@@ -2189,6 +2229,7 @@
           },
           "group_rebalance_strategies": {
             "type": "array",
+            "added": "0.154.0",
             "items": {
               "type": "string",
               "description": "Defines the strategy to use for partition assignment."
@@ -4386,10 +4427,6 @@
             "description": "Detector-specific settings; see the resourcedetection docs."
           },
           "kubeadm": {
-            "type": "object",
-            "description": "Detector-specific settings; see the resourcedetection docs."
-          },
-          "dynatrace": {
             "type": "object",
             "description": "Detector-specific settings; see the resourcedetection docs."
           },
@@ -7842,10 +7879,14 @@
             ]
           },
           "topic": {
-            "type": "string"
+            "type": "string",
+            "removed": "0.148.0",
+            "description": "Topic to produce to. Replaced by the per-signal settings: logs.topic, metrics.topic, traces.topic."
           },
           "encoding": {
             "type": "string",
+            "removed": "0.148.0",
+            "description": "Encoding of the messages. Replaced by the per-signal settings: logs.encoding, metrics.encoding, traces.encoding.",
             "default": "otlp_proto"
           },
           "partition_traces_by_id": {
@@ -8068,13 +8109,16 @@
             "type": "object"
           },
           "logs": {
-            "type": "object"
+            "type": "object",
+            "added": "0.124.0"
           },
           "metrics": {
-            "type": "object"
+            "type": "object",
+            "added": "0.124.0"
           },
           "traces": {
-            "type": "object"
+            "type": "object",
+            "added": "0.124.0"
           },
           "profiles": {
             "type": "object"
@@ -8113,7 +8157,9 @@
             "type": "string"
           },
           "resolve_canonical_bootstrap_servers_only": {
-            "type": "bool"
+            "type": "bool",
+            "removed": "0.160.0",
+            "description": "Had no effect since the move to the franz-go client; remove it."
           },
           "metadata": {
             "type": "object"
@@ -8260,22 +8306,6 @@
           "resolver": {
             "type": "object",
             "additionalProperties": true
-          },
-          "auth": {
-            "type": "object",
-            "description": "Authenticate using an auth extension (e.g. basicauth, bearertokenauth, oauth2client).",
-            "properties": {
-              "authenticator": {
-                "type": "string",
-                "description": "ID of the auth extension to use.",
-                "examples": [
-                  "basicauth/client"
-                ]
-              }
-            },
-            "required": [
-              "authenticator"
-            ]
           },
           "retry_on_failure": {
             "type": "object"
@@ -8923,11 +8953,13 @@
           },
           "num_workers": {
             "type": "int",
-            "description": "Concurrent bulk requests (defaults to the number of CPUs)."
+            "removed": "0.162.0",
+            "description": "Concurrent bulk requests. Replaced by sending_queue.num_consumers."
           },
           "flush": {
             "type": "object",
-            "description": "Bulk indexer flush thresholds.",
+            "removed": "0.162.0",
+            "description": "Bulk indexer flush thresholds. Replaced by sending_queue.batch: flush_timeout for flush.interval, max_size with sizer bytes for flush.bytes.",
             "properties": {
               "bytes": {
                 "type": "int"
@@ -8978,6 +9010,8 @@
             "properties": {
               "mode": {
                 "type": "string",
+                "removed": "0.165.0",
+                "description": "Ignored since v0.147.0. Use the X-Elastic-Mapping-Mode client metadata key or the elastic.mapping.mode scope attribute, with mapping.allowed_modes.",
                 "enum": [
                   "none",
                   "ecs",
@@ -9017,16 +9051,22 @@
             "type": "string"
           },
           "logs_dynamic_index": {
-            "type": "object"
+            "type": "object",
+            "removed": "0.165.0",
+            "description": "Had no effect since v0.122.0; remove it."
           },
           "metrics_index": {
             "type": "string"
           },
           "metrics_dynamic_index": {
-            "type": "object"
+            "type": "object",
+            "removed": "0.165.0",
+            "description": "Had no effect since v0.122.0; remove it."
           },
           "traces_dynamic_index": {
-            "type": "object"
+            "type": "object",
+            "removed": "0.165.0",
+            "description": "Had no effect since v0.122.0; remove it."
           },
           "logs_dynamic_id": {
             "type": "object"
@@ -10883,7 +10923,8 @@
           },
           "match_once": {
             "type": "bool",
-            "description": "Deprecated: route each item by the first matching table entry only."
+            "removed": "0.120.0",
+            "description": "Had no effect since v0.118.0; remove it. Each item goes to the first matching table entry."
           }
         },
         "required": [
