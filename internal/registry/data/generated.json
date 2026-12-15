@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T12:23:42Z",
+ "generatedAt": "2026-12-15T00:28:55Z",
  "source": "Derived from the Apache-2.0 licensed repositories open-telemetry/opentelemetry-collector and open-telemetry/opentelemetry-collector-contrib.",
  "versions": [
   "0.70.0",
@@ -26,7 +26,8 @@
   "0.163.0",
   "0.164.0",
   "0.165.0",
-  "0.166.0"
+  "0.166.0",
+  "0.167.0"
  ],
  "components": [
   {
@@ -1536,7 +1537,6 @@
    "type": "signalfx",
    "kind": "exporter",
    "signals": [
-    "traces",
     "metrics",
     "logs"
    ],
@@ -1706,7 +1706,7 @@
    "type": "asapclient",
    "kind": "extension",
    "added": "0.70.0",
-   "stability": "beta",
+   "stability": "deprecated",
    "distributions": [
     "contrib"
    ],
@@ -2107,7 +2107,7 @@
     "logs"
    ],
    "added": "0.70.0",
-   "stability": "beta",
+   "stability": "deprecated",
    "distributions": [
     "core"
    ],
@@ -2411,6 +2411,21 @@
    "docsUrl": "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/intervalprocessor"
   },
   {
+   "type": "isolation_forest",
+   "kind": "processor",
+   "signals": [
+    "traces",
+    "metrics",
+    "logs"
+   ],
+   "added": "0.167.0",
+   "stability": "alpha",
+   "distributions": [
+    "contrib"
+   ],
+   "docsUrl": "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/isolationforestprocessor"
+  },
+  {
    "type": "isolationforest",
    "kind": "processor",
    "signals": [
@@ -2419,6 +2434,8 @@
     "logs"
    ],
    "added": "0.133.0",
+   "renamedTo": "isolation_forest",
+   "renamedIn": "0.167.0",
    "stability": "alpha",
    "distributions": [
     "contrib"
@@ -2967,7 +2984,7 @@
     "logs"
    ],
    "added": "0.70.0",
-   "stability": "beta",
+   "stability": "stable",
    "distributions": [
     "contrib"
    ],
